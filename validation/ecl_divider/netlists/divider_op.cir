@@ -1,0 +1,45 @@
+* FB5 ECL 2:1 static master-slave toggle FF: RL=250 IEE=0.001 VCC=3.3 AE=1 fb5npn_hp CPAR=0
+.include <fb5>/models/fb5_hbt.lib
+.include <fb5>/models/fb5_hbt_vbic.lib
+.lib <fb5>/passives/fb5_passives.lib res_typ
+VCC vcc 0 3.3
+* differential clock placeholder (sine around VCLK); CLK_ON=0 gives DC only
+VCKP clk 0 dc 1.125 sin(1.125 0.2 1e+10)
+VCKN clkb 0 dc 1.125 sin(1.125 0.2 1e+10 0 0 180)
+* latch M
+QMR1 mon sfn Mer 0 fb5npn_hp area=1.0
+QMR2 mop sfp Mer 0 fb5npn_hp area=1.0
+QML1 mon mfp Mel 0 fb5npn_hp area=1.0
+QML2 mop mfn Mel 0 fb5npn_hp area=1.0
+QMCR Mer clk Mt 0 fb5npn_hp area=1.0
+QMCR2 Mel clkb Mt 0 fb5npn_hp area=1.0
+RMT Mt 0 275
+RMLP vcc mop 250
+RMLN vcc mon 250
+QMFP vcc mop mfp 0 fb5npn_hp area=1.0
+RMFP mfp 0 4650
+QMFN vcc mon mfn 0 fb5npn_hp area=1.0
+RMFN mfn 0 4650
+* latch S
+QSR1 son mfp Ser 0 fb5npn_hp area=1.0
+QSR2 sop mfn Ser 0 fb5npn_hp area=1.0
+QSL1 son sfp Sel 0 fb5npn_hp area=1.0
+QSL2 sop sfn Sel 0 fb5npn_hp area=1.0
+QSCR Ser clkb St 0 fb5npn_hp area=1.0
+QSCR2 Sel clk St 0 fb5npn_hp area=1.0
+RST St 0 275
+RSLP vcc sop 250
+RSLN vcc son 250
+QSFP vcc sop sfp 0 fb5npn_hp area=1.0
+RSFP sfp 0 4650
+QSFN vcc son sfn 0 fb5npn_hp area=1.0
+RSFN sfn 0 4650
+.control
+set noaskquit
+op
+print v(mop) v(mon) v(sop) v(son) v(mfp) v(mfn) v(sfp) v(sfn) v(Mer) v(Mel) v(Mt) v(Ser) v(Sel) v(St) v(clk)
+print @qmr1[ic] @qmr2[ic] @qml1[ic] @qml2[ic] @qmcr[ic] @qmcr2[ic] @qmfp[ic] @qmfn[ic] @qsr1[ic] @qsr2[ic] @qsl1[ic] @qsl2[ic] @qscr[ic] @qscr2[ic] @qsfp[ic] @qsfn[ic]
+print @qmr1[ib] @qmr2[ib] @qml1[ib] @qml2[ib] @qmcr[ib] @qmcr2[ib] @qmfp[ib] @qmfn[ib] @qsr1[ib] @qsr2[ib] @qsl1[ib] @qsl2[ib] @qscr[ib] @qscr2[ib] @qsfp[ib] @qsfn[ib]
+print -i(vcc)
+.endc
+.end

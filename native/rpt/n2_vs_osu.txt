@@ -1,0 +1,36 @@
+fb5n vs OSU, tt 3.3 V; arc A->Y at load 0.1 pF, input slew 0.42 ns (ns); caps pF; leakage nW
+(OSU: fb5_osu_tt_3p3v.lib; fb5n: fb5n_tt_3p3v_27c.lib; fb5n = schematic + junction estimates, no wire RC)
+
+cell     metric                  OSU       fb5n  fb5n/OSU
+INVX1    cell_rise            0.2863     0.2994      1.05
+INVX1    cell_fall            0.2801     0.2926      1.04
+INVX1    rise_transition      0.2834     0.2992      1.06
+INVX1    fall_transition      0.2374     0.2475      1.04
+INVX1    cap A                0.0267     0.0267      1.00
+INVX1    leakage nW          0.03056    0.01816      0.59
+INVX2    cell_rise            0.2813     0.2056      0.73
+INVX2    cell_fall            0.2758     0.2046      0.74
+INVX2    rise_transition      0.2806     0.2064      0.74
+INVX2    fall_transition      0.2348      0.179      0.76
+INVX2    cap A               0.04813    0.04814      1.00
+INVX2    leakage nW           0.0307    0.03842      1.25
+NAND2X1  cell_rise            0.3287     0.3666      1.12
+NAND2X1  cell_fall            0.1899     0.2201      1.16
+NAND2X1  rise_transition      0.3005     0.3444      1.15
+NAND2X1  fall_transition      0.2165     0.2358      1.09
+NAND2X1  cap A               0.03342    0.03342      1.00
+NAND2X1  cap B               0.03397    0.03397      1.00
+NAND2X1  leakage nW          0.05513     0.0391      0.71
+NOR2X1   cell_rise            0.2252     0.2732      1.21
+NOR2X1   cell_fall            0.3361     0.3827      1.14
+NOR2X1   rise_transition      0.2936     0.3265      1.11
+NOR2X1   fall_transition       0.268     0.3184      1.19
+NOR2X1   cap A                0.0398    0.03981      1.00
+NOR2X1   cap B               0.04086    0.04087      1.00
+NOR2X1   leakage nW          0.05096    0.02063      0.40
+BUFX2    cell_rise            0.3781     0.3368      0.89
+BUFX2    cell_fall            0.3908     0.3524      0.90
+BUFX2    rise_transition      0.2407     0.1554      0.65
+BUFX2    fall_transition      0.2015     0.1376      0.68
+BUFX2    cap A                0.0267     0.0267      1.00
+BUFX2    leakage nW          0.08097    0.05659      0.70

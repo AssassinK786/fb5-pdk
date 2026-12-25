@@ -1,0 +1,4 @@
+#!/bin/bash
+# heavy-job gate: <=2 heavy (by process name) and >2 GB available; waits
+while :; do n=$(ps -eo comm | grep -cE '^(quartus_|nextpnr|openroad|klayout|ngspice)'); n2=$(pgrep -fc 'route3c_v.py' 2>/dev/null); a=$(awk '/MemAvailable/{print int($2/1048576)}' /proc/meminfo)
+  [ $((n+${n2:-0})) -le 2 ] && [ "$a" -ge 2 ] && break; sleep 60; done

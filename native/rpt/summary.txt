@@ -1,0 +1,15 @@
+fb5n N0/N1 status (check.sh + abut_test.py, FB5 deck klayout/fb5.drc / fb5.lvs)
+cell      W(um)  H(um)  area(um2)  OSU(um2)   DRC  LVS
+INVX1      4.8   30     144        144        0    MATCH
+INVX2      7.2   30     216        144        0    MATCH   (OSU INVX2 is 4.8 wide: 2-finger folded; ours uses 2 fingers side by side)
+NAND2X1    7.2   30     216        216        0    MATCH
+NOR2X1     7.2   30     216        216        0    MATCH   (N3a: series PMOS 12 um, same footprint)
+BUFX2      9.6   30     288        216        0    MATCH
+TIEHI      4.8   30     144        n/a        0    MATCH
+TIELO      4.8   30     144        n/a        0    MATCH
+FILL       2.4   30     72         72         0    MATCH
+FILL2      4.8   30     144        n/a        0    MATCH
+ABUT (row + MX row, all cells)                  DRC 0
+LEF vs GDS: lefchk/lef_vs_gds.py all pins on GDS metal1, labels inside rects, OBS covers m2
+
+N2 (liberty): corners tt 3.3 V 27 C, ss 3.0 V 25 C, ff 3.6 V 25 C -> lib/fb5n_*.lib (9 cells, comb arcs + TIE/FILL no-arc); rpt/n2_vs_osu.txt; OpenROAD read test sta/ 0 errors/warnings, toy slack tt 4.57 / ss 4.65 / ff 4.45 ns (5 ns clock)

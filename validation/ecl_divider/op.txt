@@ -1,0 +1,33 @@
+VCC=3.3 RL=250.0 IEE=1.000 mA AE=1.0 fb5npn_hp; design: swing 250 mV, VCLK 1.125, RTAIL 275, RFOL 4650
+QMR1    Ic   0.248 mA  Ib     2.4 uA
+QMR2    Ic   0.248 mA  Ib     2.4 uA
+QML1    Ic   0.248 mA  Ib     2.4 uA
+QML2    Ic   0.248 mA  Ib     2.4 uA
+QMCR    Ic   0.501 mA  Ib     5.0 uA
+QMCR2   Ic   0.501 mA  Ib     5.0 uA
+QMFP    Ic   0.500 mA  Ib     5.0 uA
+QMFN    Ic   0.500 mA  Ib     5.0 uA
+QSR1    Ic   0.248 mA  Ib     2.4 uA
+QSR2    Ic   0.248 mA  Ib     2.4 uA
+QSL1    Ic   0.248 mA  Ib     2.4 uA
+QSL2    Ic   0.248 mA  Ib     2.4 uA
+QSCR    Ic   0.501 mA  Ib     5.0 uA
+QSCR2   Ic   0.501 mA  Ib     5.0 uA
+QSFP    Ic   0.500 mA  Ib     5.0 uA
+QSFN    Ic   0.500 mA  Ib     5.0 uA
+v(mop) = 3.1747
+v(mon) = 3.1747
+v(sop) = 3.1747
+v(son) = 3.1747
+v(mfp) = 2.3278
+v(mfn) = 2.3278
+v(sfp) = 2.3278
+v(sfn) = 2.3278
+v(Mer) = 1.5021
+v(Mel) = 1.5021
+v(Mt) = 0.2782
+v(Ser) = 1.5021
+v(Sel) = 1.5021
+v(St) = 0.2782
+v(clk) = 1.1250
+Icc total = 4.006 mA

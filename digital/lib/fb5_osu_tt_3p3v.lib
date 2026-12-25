@@ -141,15 +141,15 @@ area : 288;
   cell_leakage_power : 0.1173;
   pin(A)  {
     direction : input;
-    capacitance : 0.021636;
-    rise_capacitance : 0.021558;
-    fall_capacitance : 0.021636;
+    capacitance : 0.033969;
+    rise_capacitance : 0.033968;
+    fall_capacitance : 0.03397;
   }
   pin(B)  {
     direction : input;
-    capacitance : 0.021487;
-    rise_capacitance : 0.0214248;
-    fall_capacitance : 0.021487;
+    capacitance : 0.03342;
+    rise_capacitance : 0.033527;
+    fall_capacitance : 0.033313;
   }
   pin(Y)  {
     direction : output;
@@ -295,15 +295,15 @@ area : 288;
   cell_leakage_power : 0.117282;
   pin(A)  {
     direction : input;
-    capacitance : 0.021674;
-    rise_capacitance : 0.021579;
-    fall_capacitance : 0.021674;
+    capacitance : 0.033969;
+    rise_capacitance : 0.033968;
+    fall_capacitance : 0.03397;
   }
   pin(B)  {
     direction : input;
-    capacitance : 0.0214177;
-    rise_capacitance : 0.0214177;
-    fall_capacitance : 0.0214044;
+    capacitance : 0.03342;
+    rise_capacitance : 0.033528;
+    fall_capacitance : 0.033313;
   }
   pin(Y)  {
     direction : output;
@@ -449,21 +449,21 @@ area : 288;
   cell_leakage_power : 0.0702509;
   pin(A)  {
     direction : input;
-    capacitance : 0.0323272;
-    rise_capacitance : 0.0320917;
-    fall_capacitance : 0.0323272;
+    capacitance : 0.046501;
+    rise_capacitance : 0.046576;
+    fall_capacitance : 0.046425;
   }
   pin(B)  {
     direction : input;
-    capacitance : 0.032547;
-    rise_capacitance : 0.032239;
-    fall_capacitance : 0.032547;
+    capacitance : 0.047047;
+    rise_capacitance : 0.047014;
+    fall_capacitance : 0.047081;
   }
   pin(C)  {
     direction : input;
-    capacitance : 0.0276516;
-    rise_capacitance : 0.0276516;
-    fall_capacitance : 0.0276422;
+    capacitance : 0.040864;
+    rise_capacitance : 0.040864;
+    fall_capacitance : 0.040864;
   }
   pin(Y)  {
     direction : output;
@@ -672,27 +672,27 @@ area : 360;
   cell_leakage_power : 0.0919588;
   pin(A)  {
     direction : input;
-    capacitance : 0.0323074;
-    rise_capacitance : 0.0320974;
-    fall_capacitance : 0.0323074;
+    capacitance : 0.046493;
+    rise_capacitance : 0.046566;
+    fall_capacitance : 0.046421;
   }
   pin(B)  {
     direction : input;
-    capacitance : 0.0325293;
-    rise_capacitance : 0.0322408;
-    fall_capacitance : 0.0325293;
+    capacitance : 0.047038;
+    rise_capacitance : 0.047001;
+    fall_capacitance : 0.047075;
   }
   pin(C)  {
     direction : input;
-    capacitance : 0.0330061;
-    rise_capacitance : 0.0330061;
-    fall_capacitance : 0.0329569;
+    capacitance : 0.047584;
+    rise_capacitance : 0.047692;
+    fall_capacitance : 0.047476;
   }
   pin(D)  {
     direction : input;
-    capacitance : 0.0331821;
-    rise_capacitance : 0.0331737;
-    fall_capacitance : 0.0331821;
+    capacitance : 0.048133;
+    rise_capacitance : 0.048133;
+    fall_capacitance : 0.048134;
   }
   pin(Y)  {
     direction : output;
@@ -965,9 +965,9 @@ area : 216;
   cell_leakage_power : 0.0809721;
   pin(A)  {
     direction : input;
-    capacitance : 0.0161375;
-    rise_capacitance : 0.0160881;
-    fall_capacitance : 0.0161375;
+    capacitance : 0.026701;
+    rise_capacitance : 0.0267;
+    fall_capacitance : 0.026701;
   }
   pin(Y)  {
     direction : output;
@@ -1051,9 +1051,9 @@ area : 288;
   cell_leakage_power : 0.112274;
   pin(A)  {
     direction : input;
-    capacitance : 0.0247079;
-    rise_capacitance : 0.0246304;
-    fall_capacitance : 0.0247079;
+    capacitance : 0.037417;
+    rise_capacitance : 0.037416;
+    fall_capacitance : 0.037417;
   }
   pin(Y)  {
     direction : output;
@@ -1137,9 +1137,9 @@ area : 648;
   cell_leakage_power : 0.357836;
   pin(A)  {
     direction : input;
-    capacitance : 0.0667175;
-    rise_capacitance : 0.0664987;
-    fall_capacitance : 0.0667175;
+    capacitance : 0.096267;
+    rise_capacitance : 0.096266;
+    fall_capacitance : 0.096268;
   }
   pin(Y)  {
     direction : output;
@@ -1229,9 +1229,9 @@ area : 936;
   cell_leakage_power : 0.558643;
   pin(A)  {
     direction : input;
-    capacitance : 0.0667747;
-    rise_capacitance : 0.0664973;
-    fall_capacitance : 0.0667747;
+    capacitance : 0.096267;
+    rise_capacitance : 0.096266;
+    fall_capacitance : 0.096268;
   }
   pin(Y)  {
     direction : output;
@@ -1321,9 +1321,9 @@ area : 1224;
   cell_leakage_power : 0.759446;
   pin(A)  {
     direction : input;
-    capacitance : 0.0668053;
-    rise_capacitance : 0.0665051;
-    fall_capacitance : 0.0668053;
+    capacitance : 0.096267;
+    rise_capacitance : 0.096265;
+    fall_capacitance : 0.096268;
   }
   pin(Y)  {
     direction : output;
@@ -1416,9 +1416,9 @@ area : 864;
   }
   pin(CLK)  {
     direction : input;
-    capacitance : 0.0533315;
-    rise_capacitance : 0.0528376;
-    fall_capacitance : 0.0533315;
+    capacitance : 0.089487;
+    rise_capacitance : 0.08905;
+    fall_capacitance : 0.089924;
     clock : true;
     internal_power() {
       rise_power(passive_energy_template_6x1) {
@@ -1435,9 +1435,9 @@ area : 864;
   }
   pin(D)  {
     direction : input;
-    capacitance : 0.015721;
-    rise_capacitance : 0.0156555;
-    fall_capacitance : 0.015721;
+    capacitance : 0.023492;
+    rise_capacitance : 0.023514;
+    fall_capacitance : 0.02347;
     internal_power() {
       rise_power(passive_energy_template_5x1) {
         index_1 ("0.06, 0.18, 0.42, 0.6, 1.2");
@@ -1575,9 +1575,9 @@ area : 864;
   }
   pin(CLK)  {
     direction : input;
-    capacitance : 0.049929;
-    rise_capacitance : 0.049929;
-    fall_capacitance : 0.0499011;
+    capacitance : 0.083479;
+    rise_capacitance : 0.08304;
+    fall_capacitance : 0.083918;
     clock : true;
     internal_power() {
       rise_power(passive_energy_template_6x1) {
@@ -1594,9 +1594,9 @@ area : 864;
   }
   pin(D)  {
     direction : input;
-    capacitance : 0.0156852;
-    rise_capacitance : 0.015643;
-    fall_capacitance : 0.0156852;
+    capacitance : 0.025916;
+    rise_capacitance : 0.025951;
+    fall_capacitance : 0.025881;
     internal_power() {
       rise_power(passive_energy_template_5x1) {
         index_1 ("0.06, 0.18, 0.42, 0.6, 1.2");
@@ -1737,9 +1737,9 @@ area : 1584;
   }
   pin(CLK)  {
     direction : input;
-    capacitance : 0.0161478;
-    rise_capacitance : 0.0161127;
-    fall_capacitance : 0.0161478;
+    capacitance : 0.0267;
+    rise_capacitance : 0.0267;
+    fall_capacitance : 0.026701;
     clock : true;
     internal_power() {
       rise_power(passive_energy_template_6x1) {
@@ -1756,9 +1756,9 @@ area : 1584;
   }
   pin(D)  {
     direction : input;
-    capacitance : 0.0162024;
-    rise_capacitance : 0.0161472;
-    fall_capacitance : 0.0162024;
+    capacitance : 0.0267;
+    rise_capacitance : 0.0267;
+    fall_capacitance : 0.0267;
     internal_power() {
       rise_power(passive_energy_template_6x1) {
         index_1 ("0.06, 0.24, 0.48, 0.9, 1.2, 1.8");
@@ -2009,9 +2009,9 @@ area : 1584;
   }
   pin(R)  {
     direction : input;
-    capacitance : 0.0430178;
-    rise_capacitance : 0.0430178;
-    fall_capacitance : 0.0386243;
+    capacitance : 0.053463;
+    rise_capacitance : 0.053064;
+    fall_capacitance : 0.053862;
     min_pulse_width_low : 0.22713;
     timing() {
       related_pin : "CLK";
@@ -2059,9 +2059,9 @@ area : 1584;
   }
   pin(S)  {
     direction : input;
-    capacitance : 0.0391758;
-    rise_capacitance : 0.0267845;
-    fall_capacitance : 0.0391758;
+    capacitance : 0.057651;
+    rise_capacitance : 0.057195;
+    fall_capacitance : 0.058107;
     internal_power() {
       rise_power(passive_energy_template_6x1) {
         index_1 ("0.06, 0.24, 0.48, 0.9, 1.2, 1.8");
@@ -2127,21 +2127,21 @@ area : 1080;
   cell_leakage_power : 0.364299;
   pin(A)  {
     direction : input;
-    capacitance : 0.123442;
-    rise_capacitance : 0.122014;
-    fall_capacitance : 0.123442;
+    capacitance : 0.17651;
+    rise_capacitance : 0.17664;
+    fall_capacitance : 0.17637;
   }
   pin(B)  {
     direction : input;
-    capacitance : 0.111035;
-    rise_capacitance : 0.111035;
-    fall_capacitance : 0.105217;
+    capacitance : 0.16372;
+    rise_capacitance : 0.16338;
+    fall_capacitance : 0.16407;
   }
   pin(C)  {
     direction : input;
-    capacitance : 0.0786577;
-    rise_capacitance : 0.0786577;
-    fall_capacitance : 0.0784684;
+    capacitance : 0.11832;
+    rise_capacitance : 0.11773;
+    fall_capacitance : 0.11891;
   }
   pin(YC)  {
     direction : output;
@@ -2547,15 +2547,15 @@ area : 720;
   cell_leakage_power : 0.266037;
   pin(A)  {
     direction : input;
-    capacitance : 0.0473955;
-    rise_capacitance : 0.0471036;
-    fall_capacitance : 0.0473955;
+    capacitance : 0.071577;
+    rise_capacitance : 0.071648;
+    fall_capacitance : 0.071506;
   }
   pin(B)  {
     direction : input;
-    capacitance : 0.0377864;
-    rise_capacitance : 0.0377864;
-    fall_capacitance : 0.0375514;
+    capacitance : 0.061938;
+    rise_capacitance : 0.061593;
+    fall_capacitance : 0.062283;
   }
   pin(YC)  {
     direction : output;
@@ -2836,9 +2836,9 @@ area : 144;
   cell_leakage_power : 0.0305626;
   pin(A)  {
     direction : input;
-    capacitance : 0.0161217;
-    rise_capacitance : 0.0160794;
-    fall_capacitance : 0.0161217;
+    capacitance : 0.0267;
+    rise_capacitance : 0.0267;
+    fall_capacitance : 0.0267;
   }
   pin(Y)  {
     direction : output;
@@ -2922,9 +2922,9 @@ area : 144;
   cell_leakage_power : 0.0306994;
   pin(A)  {
     direction : input;
-    capacitance : 0.0332518;
-    rise_capacitance : 0.0331672;
-    fall_capacitance : 0.0332518;
+    capacitance : 0.048134;
+    rise_capacitance : 0.048133;
+    fall_capacitance : 0.048134;
   }
   pin(Y)  {
     direction : output;
@@ -3008,9 +3008,9 @@ area : 216;
   cell_leakage_power : 0.0613992;
   pin(A)  {
     direction : input;
-    capacitance : 0.0665036;
-    rise_capacitance : 0.0663344;
-    fall_capacitance : 0.0665036;
+    capacitance : 0.096267;
+    rise_capacitance : 0.096266;
+    fall_capacitance : 0.096268;
   }
   pin(Y)  {
     direction : output;
@@ -3094,9 +3094,9 @@ area : 360;
   cell_leakage_power : 0.122801;
   pin(A)  {
     direction : input;
-    capacitance : 0.133007;
-    rise_capacitance : 0.132669;
-    fall_capacitance : 0.133007;
+    capacitance : 0.19253;
+    rise_capacitance : 0.19253;
+    fall_capacitance : 0.19254;
   }
   pin(Y)  {
     direction : output;
@@ -3183,9 +3183,9 @@ area : 0;
   }
   pin(CLK)  {
     direction : input;
-    capacitance : 0.0401037;
-    rise_capacitance : 0.0397447;
-    fall_capacitance : 0.0401037;
+    capacitance : 0.062802;
+    rise_capacitance : 0.062581;
+    fall_capacitance : 0.063022;
     clock : true;
     internal_power() {
       rise_power(passive_energy_template_6x1) {
@@ -3201,9 +3201,9 @@ area : 0;
   }
   pin(D)  {
     direction : input;
-    capacitance : 0.0156832;
-    rise_capacitance : 0.0156025;
-    fall_capacitance : 0.0156832;
+    capacitance : 0.023492;
+    rise_capacitance : 0.023514;
+    fall_capacitance : 0.02347;
     timing() {
       related_pin : "CLK";
       timing_type : hold_falling;
@@ -3406,21 +3406,21 @@ area : 432;
   cell_leakage_power : 0.130158;
   pin(A)  {
     direction : input;
-    capacitance : 0.0322422;
-    rise_capacitance : 0.0321228;
-    fall_capacitance : 0.0322422;
+    capacitance : 0.046525;
+    rise_capacitance : 0.046606;
+    fall_capacitance : 0.046445;
   }
   pin(B)  {
     direction : input;
-    capacitance : 0.032256;
-    rise_capacitance : 0.0320934;
-    fall_capacitance : 0.032256;
+    capacitance : 0.046523;
+    rise_capacitance : 0.046601;
+    fall_capacitance : 0.046446;
   }
   pin(S)  {
     direction : input;
-    capacitance : 0.0364492;
-    rise_capacitance : 0.0364492;
-    fall_capacitance : 0.0363017;
+    capacitance : 0.06009;
+    rise_capacitance : 0.059697;
+    fall_capacitance : 0.060484;
   }
   pin(Y)  {
     direction : output;
@@ -3629,15 +3629,15 @@ area : 216;
   cell_leakage_power : 0.0551262;
   pin(A)  {
     direction : input;
-    capacitance : 0.0214197;
-    rise_capacitance : 0.0214197;
-    fall_capacitance : 0.0213977;
+    capacitance : 0.033419;
+    rise_capacitance : 0.033525;
+    fall_capacitance : 0.033313;
   }
   pin(B)  {
     direction : input;
-    capacitance : 0.0216455;
-    rise_capacitance : 0.0215843;
-    fall_capacitance : 0.0216455;
+    capacitance : 0.033969;
+    rise_capacitance : 0.033969;
+    fall_capacitance : 0.03397;
   }
   pin(Y)  {
     direction : output;
@@ -3783,21 +3783,21 @@ area : 324;
   cell_leakage_power : 0.0798204;
   pin(A)  {
     direction : input;
-    capacitance : 0.0268969;
-    rise_capacitance : 0.0268969;
-    fall_capacitance : 0.0267882;
+    capacitance : 0.040354;
+    rise_capacitance : 0.040535;
+    fall_capacitance : 0.040172;
   }
   pin(B)  {
     direction : input;
-    capacitance : 0.0268552;
-    rise_capacitance : 0.0268552;
-    fall_capacitance : 0.0268206;
+    capacitance : 0.040403;
+    rise_capacitance : 0.040566;
+    fall_capacitance : 0.04024;
   }
   pin(C)  {
     direction : input;
-    capacitance : 0.0271539;
-    rise_capacitance : 0.027089;
-    fall_capacitance : 0.0271539;
+    capacitance : 0.041238;
+    rise_capacitance : 0.041237;
+    fall_capacitance : 0.041239;
   }
   pin(Y)  {
     direction : output;
@@ -4006,15 +4006,15 @@ area : 216;
   cell_leakage_power : 0.0509603;
   pin(A)  {
     direction : input;
-    capacitance : 0.0270218;
-    rise_capacitance : 0.026769;
-    fall_capacitance : 0.0270218;
+    capacitance : 0.039802;
+    rise_capacitance : 0.039773;
+    fall_capacitance : 0.039831;
   }
   pin(B)  {
     direction : input;
-    capacitance : 0.0276513;
-    rise_capacitance : 0.0276513;
-    fall_capacitance : 0.0276084;
+    capacitance : 0.040865;
+    rise_capacitance : 0.040865;
+    fall_capacitance : 0.040865;
   }
   pin(Y)  {
     direction : output;
@@ -4160,21 +4160,21 @@ area : 576;
   cell_leakage_power : 0.13516;
   pin(A)  {
     direction : input;
-    capacitance : 0.0376635;
-    rise_capacitance : 0.0372401;
-    fall_capacitance : 0.0376635;
+    capacitance : 0.055801;
+    rise_capacitance : 0.05571;
+    fall_capacitance : 0.055892;
   }
   pin(B)  {
     direction : input;
-    capacitance : 0.0375667;
-    rise_capacitance : 0.0373598;
-    fall_capacitance : 0.0375667;
+    capacitance : 0.055971;
+    rise_capacitance : 0.055926;
+    fall_capacitance : 0.056016;
   }
   pin(C)  {
     direction : input;
-    capacitance : 0.0386539;
-    rise_capacitance : 0.0386539;
-    fall_capacitance : 0.0385214;
+    capacitance : 0.057557;
+    rise_capacitance : 0.057557;
+    fall_capacitance : 0.057558;
   }
   pin(Y)  {
     direction : output;
@@ -4383,21 +4383,21 @@ area : 207;
   cell_leakage_power : 0.0720872;
   pin(A)  {
     direction : input;
-    capacitance : 0.0323034;
-    rise_capacitance : 0.0321164;
-    fall_capacitance : 0.0323034;
+    capacitance : 0.046511;
+    rise_capacitance : 0.04659;
+    fall_capacitance : 0.046432;
   }
   pin(B)  {
     direction : input;
-    capacitance : 0.0329964;
-    rise_capacitance : 0.0329964;
-    fall_capacitance : 0.0329316;
+    capacitance : 0.047571;
+    rise_capacitance : 0.04768;
+    fall_capacitance : 0.047463;
   }
   pin(C)  {
     direction : input;
-    capacitance : 0.0216377;
-    rise_capacitance : 0.0215874;
-    fall_capacitance : 0.0216377;
+    capacitance : 0.033968;
+    rise_capacitance : 0.033967;
+    fall_capacitance : 0.033969;
   }
   pin(Y)  {
     direction : output;
@@ -4606,27 +4606,27 @@ area : 360;
   cell_leakage_power : 0.0923334;
   pin(A)  {
     direction : input;
-    capacitance : 0.032315;
-    rise_capacitance : 0.0321;
-    fall_capacitance : 0.032315;
+    capacitance : 0.046509;
+    rise_capacitance : 0.046591;
+    fall_capacitance : 0.046427;
   }
   pin(B)  {
     direction : input;
-    capacitance : 0.0329905;
-    rise_capacitance : 0.0329905;
-    fall_capacitance : 0.0329118;
+    capacitance : 0.047569;
+    rise_capacitance : 0.047682;
+    fall_capacitance : 0.047457;
   }
   pin(C)  {
     direction : input;
-    capacitance : 0.0325267;
-    rise_capacitance : 0.0322759;
-    fall_capacitance : 0.0325267;
+    capacitance : 0.047069;
+    rise_capacitance : 0.047039;
+    fall_capacitance : 0.047098;
   }
   pin(D)  {
     direction : input;
-    capacitance : 0.0331734;
-    rise_capacitance : 0.0331734;
-    fall_capacitance : 0.033147;
+    capacitance : 0.048133;
+    rise_capacitance : 0.048132;
+    fall_capacitance : 0.048133;
   }
   pin(Y)  {
     direction : output;
@@ -4898,15 +4898,15 @@ area : 288;
   cell_leakage_power : 0.105606;
   pin(A)  {
     direction : input;
-    capacitance : 0.0276945;
-    rise_capacitance : 0.0276945;
-    fall_capacitance : 0.0276318;
+    capacitance : 0.040865;
+    rise_capacitance : 0.040864;
+    fall_capacitance : 0.040865;
   }
   pin(B)  {
     direction : input;
-    capacitance : 0.0270172;
-    rise_capacitance : 0.0267846;
-    fall_capacitance : 0.0270172;
+    capacitance : 0.0398;
+    rise_capacitance : 0.039771;
+    fall_capacitance : 0.03983;
   }
   pin(Y)  {
     direction : output;
@@ -5052,15 +5052,15 @@ area : 288;
   cell_leakage_power : 0.106154;
   pin(A)  {
     direction : input;
-    capacitance : 0.0276578;
-    rise_capacitance : 0.0276578;
-    fall_capacitance : 0.0276256;
+    capacitance : 0.040865;
+    rise_capacitance : 0.040865;
+    fall_capacitance : 0.040865;
   }
   pin(B)  {
     direction : input;
-    capacitance : 0.0270241;
-    rise_capacitance : 0.0267791;
-    fall_capacitance : 0.0270241;
+    capacitance : 0.039799;
+    rise_capacitance : 0.039768;
+    fall_capacitance : 0.039829;
   }
   pin(Y)  {
     direction : output;
@@ -5662,15 +5662,15 @@ area : 360;
   cell_leakage_power : 0.0784113;
   pin(A)  {
     direction : input;
-    capacitance : 0.0322637;
-    rise_capacitance : 0.0321199;
-    fall_capacitance : 0.0322637;
+    capacitance : 0.046526;
+    rise_capacitance : 0.046606;
+    fall_capacitance : 0.046445;
   }
   pin(EN)  {
     direction : input;
-    capacitance : 0.0229726;
-    rise_capacitance : 0.0228037;
-    fall_capacitance : 0.0229726;
+    capacitance : 0.038392;
+    rise_capacitance : 0.037621;
+    fall_capacitance : 0.039164;
     internal_power() {
       rise_power(passive_energy_template_5x1) {
         index_1 ("0.06, 0.18, 0.42, 0.6, 1.2");
@@ -5857,15 +5857,15 @@ area : 504;
   cell_leakage_power : 0.120618;
   pin(A)  {
     direction : input;
-    capacitance : 0.0645226;
-    rise_capacitance : 0.0642363;
-    fall_capacitance : 0.0645226;
+    capacitance : 0.09305;
+    rise_capacitance : 0.09321;
+    fall_capacitance : 0.09289;
   }
   pin(EN)  {
     direction : input;
-    capacitance : 0.0469583;
-    rise_capacitance : 0.0466327;
-    fall_capacitance : 0.0469583;
+    capacitance : 0.071618;
+    rise_capacitance : 0.070178;
+    fall_capacitance : 0.073058;
     internal_power() {
       rise_power(passive_energy_template_5x1) {
         index_1 ("0.06, 0.18, 0.42, 0.6, 1.2");
@@ -6052,15 +6052,15 @@ area : 504;
   cell_leakage_power : 0.180094;
   pin(A)  {
     direction : input;
-    capacitance : 0.0535404;
-    rise_capacitance : 0.0535404;
-    fall_capacitance : 0.0535055;
+    capacitance : 0.081527;
+    rise_capacitance : 0.081131;
+    fall_capacitance : 0.081922;
   }
   pin(B)  {
     direction : input;
-    capacitance : 0.0637184;
-    rise_capacitance : 0.0633381;
-    fall_capacitance : 0.0637184;
+    capacitance : 0.092172;
+    rise_capacitance : 0.09223;
+    fall_capacitance : 0.092113;
   }
   pin(Y)  {
     direction : output;
@@ -6206,15 +6206,15 @@ area : 504;
   cell_leakage_power : 0.180289;
   pin(A)  {
     direction : input;
-    capacitance : 0.0535547;
-    rise_capacitance : 0.0535547;
-    fall_capacitance : 0.0535109;
+    capacitance : 0.081524;
+    rise_capacitance : 0.081131;
+    fall_capacitance : 0.081916;
   }
   pin(B)  {
     direction : input;
-    capacitance : 0.0637104;
-    rise_capacitance : 0.0633463;
-    fall_capacitance : 0.0637104;
+    capacitance : 0.092176;
+    rise_capacitance : 0.092237;
+    fall_capacitance : 0.092116;
   }
   pin(Y)  {
     direction : output;

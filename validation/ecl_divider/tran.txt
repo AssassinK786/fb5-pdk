@@ -1,0 +1,23 @@
+VCC=3.3 RL=250.0 IEE=1.000 mA IFOL=0.50 mA AE=1.0 fb5npn_hp CPAR=0 FCLK=5 GHz ACLK=0.35 V/phase KICK=0.15
+clock f = 5.000 GHz; Q crossings in settled half: 12; f(Q) = 2.500 GHz; ratio fclk/fQ = 2.000
+Q (sop-son): differential p-p 1183 mV; single-ended p-p 611 mV; CM mean 3.103 V
+master (mop-mon): differential p-p 1183 mV; single-ended p-p 610 mV; CM mean 3.103 V
+high level 3.318 V, low level 2.707 V (design swing RL*IEE = 250 mV)
+device       VCEmin  VCEmax  VBCmin  VBCmax  (V, settled half)
+QMR1        1.063   1.819  -1.407  -0.266
+QMR2        1.062   1.822  -1.407  -0.267
+QML1        1.047   1.821  -1.423  -0.250
+QML2        1.046   1.818  -1.422  -0.249
+QMCR        0.969   1.510  -0.865  -0.065
+QMCR2       0.971   1.509  -0.864  -0.067
+QMFP        0.762   1.419  -0.593   0.017
+QMFN        0.762   1.420  -0.593   0.018
+QSR1        1.063   1.820  -1.407  -0.267
+QSR2        1.063   1.822  -1.406  -0.266
+QSL1        1.046   1.819  -1.422  -0.249
+QSL2        1.047   1.820  -1.423  -0.249
+QSCR        0.969   1.509  -0.865  -0.065
+QSCR2       0.971   1.510  -0.864  -0.067
+QSFP        0.761   1.420  -0.593   0.018
+QSFN        0.764   1.420  -0.593   0.017
+supply current: mean 5.204 mA, power 17.17 mW (VCC 3.3 V)
