@@ -1,6 +1,6 @@
 # FB5 second paper circuit: SiGe ECL static divider (2:1 toggle stage)
 
-**Status: step 4** (steps 1-2 as before; step 3 large-drive divide range, step 4 sensitivity curve). Plan: `OUTLINE.md`.
+**Status: steps 0-6 plus coupling variants (task 1) and pad load (task 2) done; summary at the end.** Plan: `OUTLINE.md`.
 
 Purpose: validate FB5 (`fb5npn_hp`, optionally `hb`) against a published SiGe static frequency divider (Sönmez et al.,
 GeMiC 2005, 0.8 µm SiGe HBT, 16:1 chain of 2:1 master-slave stages). Only topology and headline numbers are used;
@@ -222,3 +222,134 @@ Same netlist and method as step 4 (`sens.py step4`, single-ended clock, VCLK fix
 - Stage 2 is still in its divide range at 8.6-8.75 GHz (the output of stage 1 at its minimum): -18 to -19 dBm needed there,
   so the cascade (step 6) must deliver well above that from the stage-1 followers.
 - Follower VBC stays <= +0.014 V. Same caveats as step 4 (injection-locked minimum, no pad/mismatch/noise, GP model only).
+
+## Step 6 - cascade (stage 1 -> stage 2, fclk/fout = 4)
+
+Script `cascade.py` (new; `divider.py` is unchanged and imported for the stage netlist and models). Netlist (`python3 cascade.py gen`):
+stage 1 (RL 250 ohm, IEE 1 mA) slave emitter-follower outputs `sfp/sfn` -> 100 fF DC-block caps -> stage-2 clock-switch bases (`c2p/c2n`);
+each stage-2 clock base has its own bias resistor (10 kohm) to an ideal source at the `so` clock level (VCLK 1.125 V); stage 2 = same latch
+netlist with RL 250 ohm, IEE 0.6 mA (step 5), its slave followers `bfp/bfn` are the outputs. CPAR 10 fF on every internal node of both stages (as in steps 4/5),
+single-ended sine on stage 1 `clk` (complement at DC), stage 2 is driven differentially by the two stage-1 follower outputs.
+- **Loaded variant** (`LOAD=1`): output pad model = 100 fF to ground + 50 ohm to a termination source at the follower's DC output level (`VTERM`, 2.325 V),
+  on **both** outputs (symmetric, so the stage stays balanced). Assumption: the 50 ohm is the AC load of an instrument through a bias tee; no DC
+  current flows into the load, pad capacitance 100 fF is a guess (no layout), no bond wire or series R.
+- **Unloaded variant** (`LOAD=0`): no pad cap, no 50 ohm (only CPAR).
+- **Lock criterion** as before but on the stage-2 core output Q2: at least 12 output periods in the second half of 160 clock cycles, fclk/fQ2 = 4 +-0.5 %, each period within 10 % of 4/fclk,
+  differential swing > 100 mV. Run (bisect as in step 4, 7 steps, 1 mV-0.4 V): `LOAD=1 CPAR=10e-15 CLK_SE=1 python3 cascade.py sens`; 23 frequencies, about 2 min per variant. Extra columns: whether stage 1 still divides by 2,
+  whether the loaded output still divides by 4 (diff swing > 50 mV), per-phase peak drive at the stage-2 clock inputs, pad swing, lock still present at 3x the minimum amplitude (re-entrance check), and a separate bisect of stage 1's own minimum inside the cascade. Data: `cascade_sens.csv`.
+
+Minimum clock level (dBm into 50 ohm, single-ended) - stage 1 alone (`sens_curve.csv`, CPAR 10 fF, no stage-2 load) vs whole divider:
+
+| fclk (GHz) | stage 1 alone | cascade, loaded | cascade, unloaded | stage-2 clock drive (mV peak per phase, loaded) | pad single-ended swing at 0.3 V drive, loaded (mV p-p) | same, unloaded |
+|---|---|---|---|---|---|---|
+| 2 | -13.0 | -12.6 | -12.6 | 87 | 90 | 226 |
+| 4 | -17.5 | -18.3 | -17.9 | 74 | 88 | 218 |
+| 8 | -19.1 | -19.9 | -19.9 | 67 | 86 | 197 |
+| 12 | -21.1 | -23.2 | -23.2 | 60 | 85 | 215 |
+| 14 | -23.2 | -28.9 | -28.9 | 59 | 84 | 216 |
+| 15 | (not run) | **-39.4** | -39.0 | 61 | 83 | 217 |
+| 16 | -28.9 | -32.9 | -32.9 | 61 | 82 | 218 |
+| 16.5 | -32.5 | -26.8 | -26.8 | 61 | 82 | 218 |
+| 17 | -41.1 | -22.8 | -22.8 | 62 | 81 | 217 |
+| 17.25 | <= -50 | -21.1 | -21.1 | 61 | 80 | 216 |
+| 17.5 | -46.3 | -19.9 | -19.9 | 60 | 80 | 215 |
+| 18 | -31.7 | -17.1 | -17.1 | 60 | 78 | 213 |
+| 19 | -22.4 | -12.6 | -12.6 | 57 | 76 | 207 |
+| 20 | -16.7 | -8.1 | -8.5 | 51 | 72 | 196 |
+| 22 | -7.7 | no divide | no divide | - | - | - |
+| 24 | no divide | no divide | no divide | - | - | - |
+
+Findings:
+- **The 17.4 GHz minimum is not kept.** In the cascade the sensitivity minimum moves down to about **15 GHz (-39 dBm; the grid has no point between 14 and 15 or 15 and 16, so the true minimum may be deeper)**
+  and is much shallower than stage 1's 1 mV-floor injection lock. At 17.4 GHz the divider needs about -20 dBm (stage 1 alone: <= -46 dBm). Above 16.5 GHz the cascade is 10-20 dB less sensitive than stage 1 alone.
+  Cause: the separate bisect of stage 1 inside the cascade gives the same numbers as the whole divider at every frequency (last column of the CSV), so **stage 1 is what fails first**; loading by the 100 fF
+  coupling caps and stage-2 clock-switch bases lowers stage 1's self-oscillation frequency, so 2 f_SO (the minimum) moves from 17.4 to about 15 GHz (same direction as extra load capacitance; the paper reports the shift in the other direction for its pad + 50 ohm vs stage-2 comparison, which was not simulated here). This is a stage-1 effect and is the same with and without the output load.
+- **Stage 2 never limits.** It receives 51-87 mV peak per phase (about 100-170 mV differential), vs its step-5 requirement at fclk/2 of -18.7 to -20.3 dBm single-ended (about 30-37 mV peak) for fclk = 16-20 GHz: margin about 1.6-1.9x (4-5.5 dB) even
+  though the cascade is driven differentially (a single-ended step-5 figure is not strictly the same condition; the margin is therefore not a rigorous bound). Stage 1 at its output delivers 470-760 mV differential at the collectors but the follower + DC block + 10 kohm bias passes about 120 mV.
+- **Output swing into 50 ohm:** loaded, single-ended 69-90 mV p-p (differential 125-170 mV p-p; at 20 GHz 125 mV) with 0.3 V drive, vs 175-225 mV single-ended (300-390 mV differential) unloaded. The 0.5 mA follower
+  loses more than half of its swing into 50 ohm (about -19 dBm per output at 36 mV peak) but the loaded output still toggles and divides by 4 at every locked point (pad-lock flag 1 for all rows, differential p-p > 125 mV). Total supply power 29.3 mW loaded
+  / 25.2 mW unloaded at 16 GHz (3.3 V; the load current comes from the follower tails).
+- **Operating range:** at -0.5 dBm (0.3 V) drive the cascade divides by 4 from 2 GHz up to 20 GHz (not exhaustively scanned above/below); at -10 dBm: 2 GHz (needs -12.6 dBm there; lower frequencies not run) to about 19.5 GHz. Upper limit between 20 and 22 GHz
+  (stage 1 stops dividing: fclk/fQ1 is no longer 2) vs 22-23 GHz for stage 1 alone. First failure at high frequency: stage 1; at low frequency: the slew limit of stage 1 (the same ~6 dB/octave floor).
+- Lock is still present at 3x the minimum amplitude at every frequency (no re-entrant gap found in this test; no systematic upper-amplitude scan).
+
+Caveats: same as step 4 (ideal 50 ohm source in the amplitude definition, no input pad/mismatch/noise, GP model only, no wiring RC, CPAR 10 fF not layout, one kick per point, typical resistor corner); pad C 100 fF, bias resistor 10 kohm and
+the termination level are assumptions; at 16.25 GHz the stage-1-only flag was 0 at the cascade minimum (period ratio 4.018 on the whole divider, i.e. marginal lock) - treat the 15-16.5 GHz region as noisy at the 0.4 dB level and as limited by the
+7-step bisect and a single 160-cycle run. The loaded and unloaded curves are nearly identical, so the output load does not affect lock; only swing.
+
+What is left: VBIC `_v` cross-check of the cascade curve (especially the 15 GHz minimum), a finer grid at 14-16 GHz, a stage-1 run with a pad + 50 ohm load (the paper's comparison), a coupling variant (bias resistor, DC-block size) to see
+whether stage 1's frequency shift can be reduced, layout parasitics, and the paper comparison write-up.
+
+Files: `cascade.py` (generator + lock + sens), `cascade_sens.csv`.
+
+Fine grid 14.25-15.75 GHz (loaded, rows `loaded_fine` in cascade_sens.csv): -30.1 / -32.1 / -35.0 dBm at 14.25 / 14.5 / 14.75 GHz, **-49.2 dBm at 15.25 GHz, at the -50 dBm sim floor at 15.5 GHz**, -37.8 dBm at 15.75 GHz. The cascade minimum is as deep as stage 1 alone (<= -50 dBm), only shifted from ~17.4 to ~15.4 GHz.
+
+## Tasks 1 and 2 - why the cascade minimum moves, and stage 1 with pad + 50 ohm
+
+New env knobs in `cascade.py` (defaults unchanged, step-6 numbers reproduce): `STAGE2=full|cap|none` (stage 2 removed; `cap` puts `CIN2` to ground on each stage-1 follower output),
+`S1PAD=1` (CPAD 100 fF + RLOAD 50 ohm to VTERM on each stage-1 follower output), `BUF=1` (emitter-follower buffer, IBUF 0.5 mA, between the stage-1 followers and the DC block),
+and a `so` mode (`CLK_ON=0 python3 cascade.py so`: free-running f_SO of stage 1 and stage 2 in the given loading). Without stage 2 the lock criterion is stage 1 dividing by 2.
+Method as step 4/6 (7-step bisect, 1 mV = -50 dBm floor, CPAR 10 fF): coarse 13-18 GHz in 0.5 GHz steps, then 0.25 GHz steps around the minimum. Data: `coupling_variants.csv`, `stage1_padload_sens.csv`.
+Note that the floor makes several neighbouring frequencies read -50 dBm; the minimum is then known to about +-0.25 GHz, and 2 f_SO (free-running, stage 1) is the sharper indicator.
+
+**Task 1 - coupling variants** (loaded cascade unless noted; f_min = lowest-amplitude frequency in the refined grid; f_SO of stage 1 in that loading):
+
+| variant | f_min (GHz) | 2 f_SO1 (GHz) |
+|---|---|---|
+| stage 1 followers unloaded (reference) | 17.25 | 17.41 |
+| cascade, CDC 100 fF, RB1 10 k (step 6) | 15.5 (15.25-15.5 floor) | 15.45 |
+| CDC 20 fF | 16.5 | 16.57 |
+| CDC 50 fF | 15.75 | 15.90 |
+| CDC 200 fF | 15.0 | 15.14 |
+| RB1 3 k / 30 k | 15.25 / 15.5 | 15.34 / 15.59 |
+| stage 2 replaced by 10 / 20 / 40 fF per follower to ground | 16.75 / 16.25 / 15.25 | 16.87 / 16.32 / 15.25 |
+| emitter-follower buffer (0.5 mA) before the DC block, CDC 100 fF | 17.0 | 17.06 |
+| buffer + CDC 20 fF | 17.0 | 17.12 |
+
+- **The shift is a capacitive load on the stage-1 followers, set by stage 2's clock-switch base capacitance seen through the DC block.** The free-running f_SO of stage 1 drops from 8.70 to 7.72 GHz and
+  2 f_SO tracks the sensitivity minimum within 0.2 GHz in every variant. The bias resistor does nothing (3 k to 30 k: <= 0.25 GHz, inside the grid). The DC-block cap acts as a series capacitor with the base capacitance:
+  20 fF gives 16.5 GHz, 100 fF 15.5, 200 fF 15.0 (saturating at the pure base capacitance). Stage 2 behaves like roughly 40-45 fF per follower to ground (between the 20 fF and 40 fF cap variants, f_SO 7.72 vs 8.16 / 7.62 GHz).
+- **How to get back to ~17.4 GHz:** a smaller DC block recovers about half of the shift (20 fF: 16.5 GHz; costs stage-2 drive, not evaluated here), a **buffer follower** recovers nearly all of it (17.0 GHz, f_SO 8.53 GHz vs 8.70 unloaded) at the price of
+  1 mA extra supply current and a loss of one Vbe of headroom; the buffer also leaves stage 2 locked (f_SO2 4.27 GHz = f_SO1/2 as in the plain cascade). Lower stage-2 input capacitance (smaller clock-switch devices) would act like the 10 fF case (16.75 GHz).
+  Alternatively place stage 1's own tuning (lower IEE / larger RL, or less CPAR) so that the loaded 2 f_SO falls where wanted, which is what the paper's detuning idea does for stage 2.
+- The minimum depth stays at the -50 dBm floor in all variants; only its position changes. Stage 2 free-running frequency inside the cascade is the stage-1 frequency / 2 (injection locked), so it is not an independent number.
+
+**Task 2 - stage 1 alone with pad + 50 ohm on its follower outputs** (no stage 2; `STAGE2=none S1PAD=1`, CPAD 100 fF, 50 ohm to the follower DC level, both outputs):
+
+| fclk (GHz) | 8 | 10 | 11.5 | 11.75-12 | 12.5 | 14 | 16 | 17.25 | 18 | 20 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| unloaded, min. clock (dBm) | -19.1 | -19.9 | - | - | - | -23.2 | -28.9 | <= -50 | -31.3 | -16.7 |
+| pad + 50 ohm | -24.0 | -29.3 | -43.1 | <= -50 | -36.6 | -25.2 | -17.5 | -13.4 | -11.0 | +0.8 |
+
+- **Direction: down.** The minimum moves from 17.25 GHz (unloaded) to about **11.75-12 GHz** with pad + 50 ohm (free-running f_SO 8.70 to 5.93 GHz, 2 f_SO = 11.9 GHz), i.e. much further than the cascade's coupling load (15.5 GHz, f_SO 7.72 GHz).
+  A single-ended 50 ohm on a 0.5 mA follower is a heavy load (the follower swing drops to a fraction), on top of the 100 fF pad capacitance (without the pad C, but with the 50 ohm, f_SO is 6.29 GHz: the resistive load is the larger part).
+  Above the minimum the sensitivity is far worse (+0.8 dBm needed at 20 GHz), below it better than unloaded (-24 dBm at 8 GHz vs -19).
+- **Comparison with the paper (qualitative):** the paper reports that the first stage alone (output loaded by pad parasitics and a 50 ohm port) has its self-oscillation frequency and sensitivity minimum at a **lower** frequency than the same stage inside the 16:1 divider, where it only sees the small
+  switching-transistor bases through a 100 fF DC block - i.e. the cascade is shifted up relative to the separately measured stage. Here the same ordering appears: pad + 50 ohm (about 12 GHz) < cascade (15.5 GHz) < unloaded (17.3 GHz).
+  The paper has no unloaded reference, so the shift relative to an unloaded stage (our 17.4 to 15.5 GHz for the cascade) is a result of the simulation, not a comparison. Magnitudes are not comparable (different pad, follower current, device, no bond wire or measurement-system model here).
+
+## Summary: simulation vs paper
+
+Paper: Sönmez et al., GeMiC 2005, 16:1 static ECL divider, 0.8 µm SiGe HBT (fT 80 GHz, 4 V). FB5 is slower (fT 47 GHz, 3.3 V, GP model): absolute frequencies are not expected to match, only shapes, ordering and ratios.
+All FB5 numbers: our own component values, CPAR 10 fF on internal nodes, no layout parasitics.
+
+| step | what was simulated | key numbers (FB5) | agreement with paper (qualitative) |
+|---|---|---|---|
+| 0 | netlist generator + DC operating point (2:1 toggle stage, RL 250, IEE 1 mA, 3.3 V) | design swing 250 mV, follower VBC flagged at DC | not comparable (paper gives no operating point) |
+| 1 | large-signal transient, divide by 2, 1-15 GHz | divides at every point; 14-17 mW per stage; follower VBC <= +0.17 V at 15 GHz | match (divides; the paper's ~60 mW per stage is at 4 V with other bias, so ours is lower: differs in absolute power) |
+| 2 | free-running f_SO vs RL, IEE, CPAR | f_SO 8.70 GHz (10 fF), 2 f_SO 17.4 GHz; RL is a weak knob (150-250 ohm: no shift), bias is the effective detuning knob (0.6 mA: 7.99 GHz) | partly: the paper tunes stage 2 by RL (150 to 250 ohm); in FB5 RL alone does not detune, the bias does; 2 f_SO / fT 0.37 vs paper 0.31 |
+| 3 | large-drive divide range (0.3 V) | divides 8-22 GHz, fails at 24 GHz; swing 300-520 mV | match in shape; upper limit 0.47 fT vs paper about 0.31 fT |
+| 4 | sensitivity curve, stage 1 | slew-limited floor at low f (6 dB/octave), minimum <= -50 dBm (floor) at 17.25-17.5 GHz = 2 f_SO, roll-off above; upper limit 22-23 GHz | match in shape (low-f loss from slew rate, peak near 2 f_SO); depth not comparable (ideal source, no pad or noise; paper -2 dBm at 24 GHz for the whole chain) |
+| 5 | stage 2 detuned by bias (0.6 mA), sensitivity | minimum 15.75-16 GHz (about 1.5 GHz below stage 1); needs about -19 dBm at stage 1's output frequency | match in idea (detuned second stage sits lower in frequency than the first); the paper's second stage has higher sensitivity requirement than stage 1 at 12 GHz, ours needs -19 dBm there too (consistent) |
+| 6 | cascade stage 1 -> stage 2, loaded and unloaded outputs | divides by 4 up to 20 GHz; minimum moves to about 15.4 GHz (f_SO1 7.72 GHz); output swing 125-170 mV differential into 50 ohm; stage 2 never limits | match in direction: stage 1 inside the cascade has a different minimum than stage 1 alone; sensitivity matching without buffers works (stage 2 gets 100-170 mV differential) |
+| task 1 | coupling variants (CDC 20-200 fF, RB1 3-30 k, stage-2 input capacitance replaced by caps, buffer) | shift is set by the capacitive load of stage 2 through CDC (about 40-45 fF per follower); RB1 irrelevant; a buffer follower returns the minimum to 17.0 GHz | not comparable (paper gives no variants); consistent with the paper's statement that the shift is caused by the load conditions of the first stage |
+| task 2 | stage 1 alone, pad 100 fF + 50 ohm | minimum at about 11.75-12 GHz, f_SO 5.93 GHz (unloaded 8.70) | match in ordering (pad + 50 ohm below the cascade); magnitude differs, direction relative to unloaded is our own result |
+
+Differences and caveats:
+- **Device model:** Gummel-Poon (`fb5npn_hp`), no VBIC cross-check of the cascade, no self-heating, typical resistor corner only; FB5 fT 47 GHz vs 80 GHz.
+- **No layout parasitics:** CPAR 10 fF lumped on internal nodes; no wiring RC, no bond wire, pad (100 fF) and the 50 ohm load are assumed values; the paper's supply filters and isolation are not modelled.
+- **Sensitivity definition:** ideal 50 ohm source, single-ended clock with the complement at DC, no input pad or mismatch, no noise; the simulation floor is -50 dBm (1 mV), so minima at the floor are lock-range limited (injection-locked ring) and their depth is not comparable with the measured -2 dBm / dB levels of the paper. One kick and 80-160 cycles per point, 7-step bisect (about 0.4 dB), lock criterion +-0.5 % ratio.
+- **Different design choices:** component values, bias and RL are our own; stage 2 detuned by bias, not RL; supply 3.3 V.
+- Loading numbers depend on assumed pad C, termination level, follower current (0.5 mA) and the clock-switch base capacitance; magnitudes of the shifts are model-specific.
+
+What remains: VBIC (`_v`) cross-check of the cascade and pad-load curves (especially the minimum positions); layout parasitics (extracted wiring RC, pad and bond-wire model) and the follower/buffer design with them; stages 3-4 of the 16:1 chain; a noise or mismatch estimate; the fT-scaled what-if from the outline.

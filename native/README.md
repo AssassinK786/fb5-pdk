@@ -61,3 +61,21 @@ deep-collector spacing) and an RP (hires, layer 34) resistor builder; LVS alread
     cd ~/pdks/fb5/native && nice -n 19 klayout -b -zz -r pex_extract.py          # -> fb5n_cells_pex.spice, rpt/pex_fb5n.txt
     cd lib && OMP_WAIT_POLICY=passive CHARPOOL=2 nice -n 19 python3 charlib.py --corner tt --pex   # also ss, ff; python3 n3b_delta.py fb5n = change vs the schematic libs (*.lib.pre_n3b)
 Caps in the header of `pex_extract.py` (IBM 5HP-derived area caps, PROXY fringe); no wire R, no poly fringe.
+
+### N3b results (extracted vs schematic, from rpt/n3b_delta.txt)
+- Input pin cap +2.3...+5 % (INVX2 +15 %: wide drain/gate overlap in the layout); delay at 0.1 pF -1...+2.4 %, except BUFX2 +12 % (internal node cap between the two stages; +16...+18 % at light load). Same trend in tt/ss/ff.
+- BUFX2 is the candidate for compaction (N3c).
+
+### Speed table (extracted libs, A->Y, 50 fF load, 180 ps input slew; ps)
+
+| cell | arc | tt rise/fall | ss rise/fall | ff rise/fall |
+|---|---|---|---|---|
+| INVX1 | A->Y | 163 / 159 | 197 / 183 | 139 / 141 |
+| INVX2 | A->Y | 115 / 114 | 139 / 132 | 97 / 100 |
+| NAND2X1 | A->Y | 212 / 136 | 258 / 170 | 180 / 111 |
+| NAND2X1 | B->Y | 184 / 144 | 222 / 170 | 157 / 123 |
+| NOR2X1 | A->Y | 183 / 233 | 238 / 272 | 144 / 205 |
+| NOR2X1 | B->Y | 170 / 191 | 209 / 221 | 141 / 169 |
+| BUFX2 | A->Y | 273 / 292 | 329 / 358 | 233 / 246 |
+
+Table from the Liberty NLDM tables (bilinear interpolation).

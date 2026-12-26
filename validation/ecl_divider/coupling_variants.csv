@@ -1,0 +1,13 @@
+variant,description,fmin_coarse_GHz(0.5 step),depth_coarse_dBm,fmin_refined_GHz(0.25 step),depth_refined_dBm(-50=sim floor),fSO_stage1_GHz,twice_fSO1_GHz,Q1pp_mV,fSO_stage2_GHz(locked to stage1/2 if present),Q2pp_mV
+ideal_unloaded,"stage 1 followers unloaded (stage 1 alone, CPAR only)",17.5,-44.7,17.25,-50.0,8.703,17.41,503,nan,0
+base_100f_10k,"cascade as step 6 (CDC 100 fF, RB1 10k, stage 2 present)",15.5,-50.0,15.5,-50.0,7.723,15.45,451,3.862,242
+cdc20f,CDC 20 fF,16.5,-50.0,16.5,-50.0,8.283,16.57,483,4.141,188
+cdc50f,CDC 50 fF,16.0,-45.5,15.75,-50.0,7.950,15.90,464,3.975,220
+cdc200f,CDC 200 fF,15.0,-50.0,15.0,-50.0,7.569,15.14,442,3.784,257
+rb3k,RB1 3k,15.5,-43.1,15.25,-50.0,7.669,15.34,446,3.834,278
+rb30k,RB1 30k,15.5,-50.0,15.5,-50.0,7.795,15.59,456,3.897,160
+cap10f,stage 2 replaced by 10 fF per follower to ground,17.0,-42.7,16.75,-50.0,8.437,16.87,492,nan,0
+cap20f,stage 2 replaced by 20 fF per follower,16.0,-42.3,16.25,-50.0,8.162,16.32,479,nan,0
+cap40f,stage 2 replaced by 40 fF per follower,15.0,-45.1,15.25,-50.0,7.624,15.25,452,nan,0
+buf_follower,emitter-follower buffer (0.5 mA) between stage-1 followers and the DC block,17.0,-50.0,17.0,-50.0,8.530,17.06,506,4.265,239
+buf_cdc20f,buffer + CDC 20 fF,17.0,-50.0,17.0,-50.0,8.562,17.12,501,4.281,189
