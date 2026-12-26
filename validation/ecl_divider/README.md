@@ -425,6 +425,24 @@ Divides by 16 from 3 to 20 GHz; above 14 GHz it is identical to the committed ch
 Netlist: `netlists/div16_tuned.cir` (`RL2=350 RL3=450 RL4=550 CPAR=10e-15 CLK_SE=1 python3 div16.py gen netlists/div16_tuned.cir`).
 Caveats: GP only, single kick per point, grid is the reduced one (no 3.5 / 5 GHz points, so the low edge is known to about 1 GHz: 3 locks, 2 does not); core swing of 0.33 V in stage 4 was checked only by argument (collector low level 2.97 V stays above the data-switch base high level, about 2.5 V), not by a VBC scan; 17 GHz minimum depth is at the 1 mV floor as before; VBIC not run.
 
+### ÷16 tuning step 2 (stage-2 DC block, low end)
+
+README named no explicit next step; the open items were the low-edge (3-4 GHz, stage-1 slew-limited) and the 6-12 GHz plateau of -19 to -21 dBm. Screened at 6-12 GHz (RL2 350/450/550), 4-20 GHz (stage 1 RL 300; stage 1 IEE 1.3 mA), 4-12 GHz (IEE2 0.8 mA; CDC2 50/200/400 fF), all on top of the tuned chain, same criteria (`div16_sens.csv`, variants `div16_tuned2 ...`; extra screening points are not in the CSV, only the chosen variant is):
+- **RL2 (350-550), IEE2 (0.8 mA): no change** at 6-12 GHz (identical bisect points; 4 GHz -16.7 for IEE2 0.8 mA). The plateau is not set by stage 2's swing.
+- **Stage 1 (RL 300 or IEE 1.3 mA): worse** (RL 300: 17 GHz -29.3 dBm instead of floor, 20 GHz -8.5 dBm; IEE 1.3 mA: 12 GHz -19.9, 20 GHz -11.4, +1.7 mW): stage 1 stays at 250 ohm / 1 mA. The 8 GHz value -19.1 dBm is the same in every variant, so it is set by the stage-1 slew/clock path, not by the later stages.
+- **CDC2 (DC block into stage 2) is the only knob with an effect, at the low end:** 50 fF -15.0 dBm at 4 GHz (worse), 100 fF (before) -16.7, **200 fF -17.5**, 400 fF -17.5. At 3 GHz: 100 fF -10.2, **200 fF -12.6**, 400 fF -13.4; at 20 GHz 400 fF costs a little more than 200 fF (-12.2 vs -12.6 dBm).
+
+**Chosen: CDC2 = 200 fF** (all else as the tuned chain: RL2/3/4 350/450/550, IEE2-4 0.6 mA). Power 56.7-56.9 mW (unchanged within 0.15 mW).
+
+| fclk (GHz) | 2 | 3 | 4 | 6 | 8 | 10 | 12 | 14 | 16 | 17 | 18 | 20 | 22 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| min dBm, tuned (CDC2 100 fF) | no divide | -10.2 | -16.7 | -19.1 | -19.1 | -19.5 | -20.7 | -23.2 | -30.1 | <= -50 | -26.0 | -13.0 | no divide |
+| min dBm, tuned2 (CDC2 200 fF) | no divide | **-12.6** | **-17.5** | -19.1 | -19.1 | -19.5 | -20.7 | -23.2 | -30.1 | <= -50 | -25.6 | -12.6 | no divide |
+
+Effect: +2.4 dB at 3 GHz, +0.8 dB at 4 GHz, unchanged 6-17 GHz; 18 and 20 GHz are 0.4 dB worse, which is one bisect step (about 0.4 dB), i.e. at the resolution limit. Stage-2 clock drive at 3-12 GHz rises to 87-111 mV per phase (was 68-96). Divide range unchanged (3-20 GHz). The remaining low-end limit is stage 1 (3 GHz -12.6, 4 GHz -17.5): further gain needs a stage-1 change at low frequency (e.g. its clock-input network), which the 17 GHz floor minimum does not allow with RL/IEE alone.
+Netlist: `netlists/div16_tuned2.cir` (`RL2=350 RL3=450 RL4=550 CDC2=200e-15 CPAR=10e-15 CLK_SE=1 python3 div16.py gen netlists/div16_tuned2.cir`).
+Caveats: GP only, single kick, reduced grid, one-step (0.4 dB) quantisation; screening variants were run on 3-5 frequencies only; no VBIC.
+
 ## Summary: simulation vs paper
 
 Paper: Sönmez et al., GeMiC 2005, 16:1 static ECL divider, 0.8 µm SiGe HBT (fT 80 GHz, 4 V). FB5 is slower (fT 47 GHz, 3.3 V, GP model): absolute frequencies are not expected to match, only shapes, ordering and ratios.
