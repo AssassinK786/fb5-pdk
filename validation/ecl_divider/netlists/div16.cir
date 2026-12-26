@@ -1,0 +1,206 @@
+* FB5 ECL 2:1 static master-slave toggle FF: RL=250 IEE=0.001 VCC=3.3 AE=1 fb5npn_hp CPAR=1e-14
+.include <fb5>/models/fb5_hbt.lib
+.include <fb5>/models/fb5_hbt_vbic.lib
+.lib <fb5>/passives/fb5_passives.lib res_typ
+VCC vcc 0 3.3
+* differential clock placeholder (sine around VCLK); CLK_ON=0 gives DC only
+VCKP clk 0 dc 1.125 sin(1.125 0.2 1e+10)
+VCKN clkb 0 dc 1.125 
+* latch M
+QMR1 mon sfn Mer 0 fb5npn_hp area=1.0
+QMR2 mop sfp Mer 0 fb5npn_hp area=1.0
+QML1 mon mfp Mel 0 fb5npn_hp area=1.0
+QML2 mop mfn Mel 0 fb5npn_hp area=1.0
+QMCR Mer clk Mt 0 fb5npn_hp area=1.0
+QMCR2 Mel clkb Mt 0 fb5npn_hp area=1.0
+RMT Mt 0 275
+RMLP vcc mop 250
+RMLN vcc mon 250
+QMFP vcc mop mfp 0 fb5npn_hp area=1.0
+RMFP mfp 0 4650
+QMFN vcc mon mfn 0 fb5npn_hp area=1.0
+RMFN mfn 0 4650
+* latch S
+QSR1 son mfp Ser 0 fb5npn_hp area=1.0
+QSR2 sop mfn Ser 0 fb5npn_hp area=1.0
+QSL1 son sfp Sel 0 fb5npn_hp area=1.0
+QSL2 sop sfn Sel 0 fb5npn_hp area=1.0
+QSCR Ser clkb St 0 fb5npn_hp area=1.0
+QSCR2 Sel clk St 0 fb5npn_hp area=1.0
+RST St 0 275
+RSLP vcc sop 250
+RSLN vcc son 250
+QSFP vcc sop sfp 0 fb5npn_hp area=1.0
+RSFP sfp 0 4650
+QSFN vcc son sfn 0 fb5npn_hp area=1.0
+RSFN sfn 0 4650
+CP_mop mop 0 1e-14
+CP_mon mon 0 1e-14
+CP_sop sop 0 1e-14
+CP_son son 0 1e-14
+CP_mfp mfp 0 1e-14
+CP_mfn mfn 0 1e-14
+CP_sfp sfp 0 1e-14
+CP_sfn sfn 0 1e-14
+CP_Mer Mer 0 1e-14
+CP_Mel Mel 0 1e-14
+CP_Ser Ser 0 1e-14
+CP_Sel Sel 0 1e-14
+
+* ---- stage 2 ----
+* latch A2
+QA2R1 a2on b2fn A2er 0 fb5npn_hp area=1.0
+QA2R2 a2op b2fp A2er 0 fb5npn_hp area=1.0
+QA2L1 a2on a2fp A2el 0 fb5npn_hp area=1.0
+QA2L2 a2op a2fn A2el 0 fb5npn_hp area=1.0
+QA2CR A2er c2p A2t 0 fb5npn_hp area=1.0
+QA2CR2 A2el c2n A2t 0 fb5npn_hp area=1.0
+RA2T A2t 0 458.333
+RA2LP vcc a2op 250
+RA2LN vcc a2on 250
+QA2FP vcc a2op a2fp 0 fb5npn_hp area=1.0
+RA2FP a2fp 0 4650
+QA2FN vcc a2on a2fn 0 fb5npn_hp area=1.0
+RA2FN a2fn 0 4650
+* latch B2
+QB2R1 b2on a2fp B2er 0 fb5npn_hp area=1.0
+QB2R2 b2op a2fn B2er 0 fb5npn_hp area=1.0
+QB2L1 b2on b2fp B2el 0 fb5npn_hp area=1.0
+QB2L2 b2op b2fn B2el 0 fb5npn_hp area=1.0
+QB2CR B2er c2n B2t 0 fb5npn_hp area=1.0
+QB2CR2 B2el c2p B2t 0 fb5npn_hp area=1.0
+RB2T B2t 0 458.333
+RB2LP vcc b2op 250
+RB2LN vcc b2on 250
+QB2FP vcc b2op b2fp 0 fb5npn_hp area=1.0
+RB2FP b2fp 0 4650
+QB2FN vcc b2on b2fn 0 fb5npn_hp area=1.0
+RB2FN b2fn 0 4650
+QBUFP2 vcc sfp bufp2 0 fb5npn_hp area=1.0
+QBUFN2 vcc sfn bufn2 0 fb5npn_hp area=1.0
+RBUFP2 bufp2 0 2950
+RBUFN2 bufn2 0 2950
+VB2 vb2 0 dc 1.125
+CDC2P bufp2 c2p 1e-13
+CDC2N bufn2 c2n 1e-13
+RB2P vb2 c2p 10000
+RB2N vb2 c2n 10000
+CP_a2op a2op 0 1e-14
+CP_a2on a2on 0 1e-14
+CP_b2op b2op 0 1e-14
+CP_b2on b2on 0 1e-14
+CP_a2fp a2fp 0 1e-14
+CP_a2fn a2fn 0 1e-14
+CP_b2fp b2fp 0 1e-14
+CP_b2fn b2fn 0 1e-14
+CP_A2er A2er 0 1e-14
+CP_A2el A2el 0 1e-14
+CP_B2er B2er 0 1e-14
+CP_B2el B2el 0 1e-14
+* ---- stage 3 ----
+* latch A3
+QA3R1 a3on b3fn A3er 0 fb5npn_hp area=1.0
+QA3R2 a3op b3fp A3er 0 fb5npn_hp area=1.0
+QA3L1 a3on a3fp A3el 0 fb5npn_hp area=1.0
+QA3L2 a3op a3fn A3el 0 fb5npn_hp area=1.0
+QA3CR A3er c3p A3t 0 fb5npn_hp area=1.0
+QA3CR2 A3el c3n A3t 0 fb5npn_hp area=1.0
+RA3T A3t 0 458.333
+RA3LP vcc a3op 250
+RA3LN vcc a3on 250
+QA3FP vcc a3op a3fp 0 fb5npn_hp area=1.0
+RA3FP a3fp 0 4650
+QA3FN vcc a3on a3fn 0 fb5npn_hp area=1.0
+RA3FN a3fn 0 4650
+* latch B3
+QB3R1 b3on a3fp B3er 0 fb5npn_hp area=1.0
+QB3R2 b3op a3fn B3er 0 fb5npn_hp area=1.0
+QB3L1 b3on b3fp B3el 0 fb5npn_hp area=1.0
+QB3L2 b3op b3fn B3el 0 fb5npn_hp area=1.0
+QB3CR B3er c3n B3t 0 fb5npn_hp area=1.0
+QB3CR2 B3el c3p B3t 0 fb5npn_hp area=1.0
+RB3T B3t 0 458.333
+RB3LP vcc b3op 250
+RB3LN vcc b3on 250
+QB3FP vcc b3op b3fp 0 fb5npn_hp area=1.0
+RB3FP b3fp 0 4650
+QB3FN vcc b3on b3fn 0 fb5npn_hp area=1.0
+RB3FN b3fn 0 4650
+QBUFP3 vcc b2fp bufp3 0 fb5npn_hp area=1.0
+QBUFN3 vcc b2fn bufn3 0 fb5npn_hp area=1.0
+RBUFP3 bufp3 0 2950
+RBUFN3 bufn3 0 2950
+VB3 vb3 0 dc 1.125
+CDC3P bufp3 c3p 1e-13
+CDC3N bufn3 c3n 1e-13
+RB3P vb3 c3p 10000
+RB3N vb3 c3n 10000
+CP_a3op a3op 0 1e-14
+CP_a3on a3on 0 1e-14
+CP_b3op b3op 0 1e-14
+CP_b3on b3on 0 1e-14
+CP_a3fp a3fp 0 1e-14
+CP_a3fn a3fn 0 1e-14
+CP_b3fp b3fp 0 1e-14
+CP_b3fn b3fn 0 1e-14
+CP_A3er A3er 0 1e-14
+CP_A3el A3el 0 1e-14
+CP_B3er B3er 0 1e-14
+CP_B3el B3el 0 1e-14
+* ---- stage 4 ----
+* latch A4
+QA4R1 a4on b4fn A4er 0 fb5npn_hp area=1.0
+QA4R2 a4op b4fp A4er 0 fb5npn_hp area=1.0
+QA4L1 a4on a4fp A4el 0 fb5npn_hp area=1.0
+QA4L2 a4op a4fn A4el 0 fb5npn_hp area=1.0
+QA4CR A4er c4p A4t 0 fb5npn_hp area=1.0
+QA4CR2 A4el c4n A4t 0 fb5npn_hp area=1.0
+RA4T A4t 0 458.333
+RA4LP vcc a4op 250
+RA4LN vcc a4on 250
+QA4FP vcc a4op a4fp 0 fb5npn_hp area=1.0
+RA4FP a4fp 0 4650
+QA4FN vcc a4on a4fn 0 fb5npn_hp area=1.0
+RA4FN a4fn 0 4650
+* latch B4
+QB4R1 b4on a4fp B4er 0 fb5npn_hp area=1.0
+QB4R2 b4op a4fn B4er 0 fb5npn_hp area=1.0
+QB4L1 b4on b4fp B4el 0 fb5npn_hp area=1.0
+QB4L2 b4op b4fn B4el 0 fb5npn_hp area=1.0
+QB4CR B4er c4n B4t 0 fb5npn_hp area=1.0
+QB4CR2 B4el c4p B4t 0 fb5npn_hp area=1.0
+RB4T B4t 0 458.333
+RB4LP vcc b4op 250
+RB4LN vcc b4on 250
+QB4FP vcc b4op b4fp 0 fb5npn_hp area=1.0
+RB4FP b4fp 0 4650
+QB4FN vcc b4on b4fn 0 fb5npn_hp area=1.0
+RB4FN b4fn 0 4650
+QBUFP4 vcc b3fp bufp4 0 fb5npn_hp area=1.0
+QBUFN4 vcc b3fn bufn4 0 fb5npn_hp area=1.0
+RBUFP4 bufp4 0 2950
+RBUFN4 bufn4 0 2950
+VB4 vb4 0 dc 1.125
+CDC4P bufp4 c4p 1e-13
+CDC4N bufn4 c4n 1e-13
+RB4P vb4 c4p 10000
+RB4N vb4 c4n 10000
+CP_a4op a4op 0 1e-14
+CP_a4on a4on 0 1e-14
+CP_b4op b4op 0 1e-14
+CP_b4on b4on 0 1e-14
+CP_a4fp a4fp 0 1e-14
+CP_a4fn a4fn 0 1e-14
+CP_b4fp b4fp 0 1e-14
+CP_b4fn b4fn 0 1e-14
+CP_A4er A4er 0 1e-14
+CP_A4el A4el 0 1e-14
+CP_B4er B4er 0 1e-14
+CP_B4el B4el 0 1e-14
+VTERM vterm 0 dc 2.325
+CPADP b4fp 0 1e-13
+RLDP b4fp vterm 50
+CPADN b4fn 0 1e-13
+RLDN b4fn vterm 50
+
+.end

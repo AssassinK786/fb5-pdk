@@ -361,6 +361,51 @@ temperature rise is not separately reported here.
 **Conclusion:** the GP-vs-VBIC difference (1 % in frequency, <= 1 dB in sensitivity away from the minima, minima within 0.25 GHz) does not change the conclusions
 of steps 2-6 (peak near 2 f_SO, cascade minimum shifted down by stage-2 loading and restored by a buffer, upper limit 22-23 GHz).
 
+## ÷16 chain (four toggle stages, fclk/fout = 16)
+
+Script `div16.py` (new; reuses `divider.py` for stage 1 and the models, `cascade.py` is unchanged; defaults of all other scripts unchanged). Netlist (`python3 div16.py gen` -> `netlists/div16.cir`, `<fb5>` placeholder for the library path):
+stage 1 (RL 250, IEE 1 mA) -> emitter-follower buffer (0.5 mA, `BUF=1`, the task-1 fix) -> 100 fF DC block + 10 kohm bias to the clock level (as step 6) -> stage 2 (RL 250, IEE 0.6 mA) -> buffer -> DC block -> stage 3 (0.6 mA) -> buffer -> DC block -> stage 4 (0.6 mA);
+stage 4 slave followers drive 100 fF + 50 ohm to VTERM on both outputs (as the loaded step-6 output). CPAR 10 fF on every internal node, single-ended sine on stage 1, GP model. Knobs: `IEE2/3/4`, `RL2/3/4`, `NST`, `BUF`, `DECOUPLE` (stage k+1 clock bases at DC, the buffer loaded by 45 fF: each stage's own f_SO in its loading).
+Lock = all four stages divide correctly (stage k period 2^k T within 0.5 %, each period within 10 %, swing > 100 mV; 480 clock cycles, >= 15 output periods in the second half). Per run about 2.2 s; sensitivity = same 7-step bisect (1 mV - 0.4 V) as `sens.py`. Data: `div16_sens.csv` (column `variant`; reproduce: `CPAR=10e-15 CLK_SE=1 python3 div16.py sens 10,12,...`).
+
+**Free-running f_SO** (`CLK_ON=0 python3 div16.py so`, 80 ns): coupled chain 8.53 / 4.26 / 2.13 / 1.07 GHz (each stage locks to the one before, ratio 2; stage 1 8.53 GHz = 8.70 unloaded, 8.53 with its buffer);
+**decoupled** (each stage alone in its loading): 8.53 / 7.93 / 7.93 / 5.55 GHz (stage 4 lower because of the pad + 50 ohm). Without the buffers the chain stage 1 runs at 7.72 GHz (as step 6).
+
+**Ratio check, -10 dBm (0.1 V peak, single-ended)**: 12 and 16 GHz divide by 16 (periods 2/4/8/16 T). At 8 GHz stage 4 does not divide (it receives only 1 GHz, period 8 T at its output): 0.2/0.3/0.4 V do not help; stage 4 is slew-limited at that frequency
+with 0.6 mA and the 50 ohm load. It divides at 8 GHz with IEE3 = IEE4 = 1 mA (or RL4 350 ohm, or without the load).
+
+**Sensitivity (minimum single-ended clock, dBm into 50 ohm):**
+
+| fclk (GHz) | ÷4 cascade, loaded, no buffer (step 6) | stage 1 alone (step 4) | ÷16 chain, IEE3/4 0.6 mA | ÷16 chain, IEE3/4 1 mA |
+|---|---|---|---|---|
+| 6 | -19.5 | -19.1 | no divide (stage 4) | no divide (stage 4) |
+| 8 | -19.9 | -19.1 | no divide (stage 4) | -17.1 |
+| 10 | - | -19.9 | -11.8 | -19.5 |
+| 12 | -23.2 | -21.1 | -17.9 | -20.7 |
+| 14 | -28.9 | -23.2 | -23.2 | -23.2 |
+| 15 | -39.4 | - | -25.6 | -25.6 |
+| 16 | -32.9 | -28.9 | -30.1 | -30.1 |
+| 16.5 | -26.8 | -32.5 | - | -35.8 |
+| 17 | -22.8 | -41.1 | <= -50 (floor) | <= -50 (floor) |
+| 17.25 | -21.1 | <= -50 | - | -39.0 |
+| 18 | -17.1 | -31.7 | -26.0 | -26.0 |
+| 20 | -8.1 | -16.7 | -13.0 | -13.0 |
+| 22 | no divide | -7.7 | no divide (stage 1 gives /3) | no divide (stage 1 gives /3) |
+
+Findings:
+- **Minimum position and depth:** with the buffers the ÷16 sensitivity minimum is at **17.0 GHz at the 1 mV floor** (-39 dBm at 17.25, -36 dBm at 16.5), i.e. the stage-1 minimum is restored (stage 1 alone 17.25; the unbuffered ÷4 cascade 15.4 GHz). Depth equals the floor in both,
+  so the 4-stage chain does not make the minimum shallower; its width is about 1.5 GHz at -35 dBm. Lock is still present at 3x the minimum amplitude everywhere (no re-entrant gap).
+- **Upper limit:** divides at 20 GHz (-13 dBm), not at 22 GHz (stage 1 locks to fclk/3: ratios 3/6/12/24), as the cascade (20-22 GHz) and stage 1 alone (22-23 GHz). Above 14 GHz the curve is that of stage 1 (14 GHz: -23.17 dBm in both; at 18/20 GHz the chain is 9/5 dB more sensitive than the unbuffered cascade and 6/4 dB less sensitive than stage 1 alone with unloaded outputs).
+- **Low-frequency end is limited by the last stages, not by stage 1:** with 0.6 mA in stages 3/4 the chain needs -11.8 dBm at 10 GHz and does not divide at 8 GHz or below (up to 0.4 V), whereas stage 1 alone needs -19 dBm (the cascade -20 dBm).
+  Stage 4 sees only fclk/8 (1-1.5 GHz) through buffer + DC block and has the 50 ohm pad load: it is slew-limited. With 1 mA in stages 3/4 the chain divides down to 8 GHz (-17.1 dBm) and 12 GHz needs -20.7 dBm (about 0.4 dB from stage 1 alone). Not explored: 6 GHz and below (no divide with either setting), other detunings of stages 3/4 (RL, IEE), lower pad load.
+- **Power (3.3 V):** DC operating point per stage (supply current of RL + follower collectors): stage 1 13.25 mW, stages 2 and 3 10.3 mW each, stage 4 14.5 mW (includes about 1.3 mA of DC current into the 50 ohm because the load termination level is the stage-1 design level, not the stage-4 follower level), buffers 3.3-3.4 mW each (three), sum 58.4 mW;
+  the time-averaged supply power in the runs is 59.0-59.2 mW (0.6 mA variant), 60.5-60.9 mW (1 mA, stages 3 and 4: +0.5 mA per latch tail); 61-63 mW at the edges where the chain does not lock. Stages 3 and 4 with 1 mA add 1.5 mW at the operating point (11.8 / 13.8 mW).
+  The buffers are about 17 % of the total and the 4 stages 78 %.
+- Output swing into 50 ohm: 143-147 mV differential p-p (0.6 mA, 10-20 GHz); 187-189 mV (1 mA); stage-4 core output 250 mV / 400-430 mV. Clock drive at stage 2 (per phase) 68-78 mV peak, as in step 6.
+
+Caveats: GP model only (no VBIC run for the chain); same assumptions as step 6 (pad 100 fF, 50 ohm to a fixed level, CPAR 10 fF, no layout); the stage-2 to 4 RL/IEE are copies of the step-6 stage 2, not tuned; one kick per point; grid is reduced (4, 6, 8, 10, 12, 14-18, 20, 22 GHz plus 16.5/17.25 for one variant), so the true minimum position is known to about 0.5 GHz.
+Files: `div16.py`, `div16_sens.csv`, `netlists/div16.cir`.
+
 ## Summary: simulation vs paper
 
 Paper: Sönmez et al., GeMiC 2005, 16:1 static ECL divider, 0.8 µm SiGe HBT (fT 80 GHz, 4 V). FB5 is slower (fT 47 GHz, 3.3 V, GP model): absolute frequencies are not expected to match, only shapes, ordering and ratios.
@@ -378,6 +423,7 @@ All FB5 numbers: our own component values, CPAR 10 fF on internal nodes, no layo
 | task 1 | coupling variants (CDC 20-200 fF, RB1 3-30 k, stage-2 input capacitance replaced by caps, buffer) | shift is set by the capacitive load of stage 2 through CDC (about 40-45 fF per follower); RB1 irrelevant; a buffer follower returns the minimum to 17.0 GHz | not comparable (paper gives no variants); consistent with the paper's statement that the shift is caused by the load conditions of the first stage |
 | VBIC | GP vs VBIC (`fb5npn_hp_v`), reduced grids (stage 1, loaded cascade, buffer) | f_SO 8.70 vs 8.62 GHz; stage-1 minimum 17.0-17.25 GHz (GP 17.25); cascade minimum 15.5 GHz in both; upper limit 22/23 GHz in both | not a paper comparison; model sensitivity: conclusions unchanged (see "VBIC cross-check") |
 | task 2 | stage 1 alone, pad 100 fF + 50 ohm | minimum at about 11.75-12 GHz, f_SO 5.93 GHz (unloaded 8.70) | match in ordering (pad + 50 ohm below the cascade); magnitude differs, direction relative to unloaded is our own result |
+| ÷16 | four-stage chain (stage 1 + buffer + DC block + stages 2-4 at 0.6 mA, stage 4 into pad + 50 ohm), GP, reduced grid 4-22 GHz | free-running 8.53 / 4.26 / 2.13 / 1.07 GHz (coupled); divides by 16 for 10-20 GHz, minimum 17.0 GHz at the 1 mV floor (buffered: stage-1 minimum restored, unbuffered cascade 15.4 GHz), no divide at 22 GHz (stage 1 gives /3) and, with 0.6 mA, not at <= 8 GHz (stage 4 slew-limited; 1 mA in stages 3/4: down to 8 GHz); total 58-60 mW (stage 1 13, stages 2/3 10, stage 4 14.5, buffers 3 x 3.3) | consistent in shape with the paper's 16:1 chain (single minimum, falling sensitivity above); power and absolute range not comparable (different technology/supply) |
 
 Differences and caveats:
 - **Device model:** Gummel-Poon (`fb5npn_hp`) for all curves; VBIC cross-check on reduced grids only (section above), self-heating not evaluated separately, typical resistor corner only; FB5 fT 47 GHz vs 80 GHz.
@@ -386,4 +432,4 @@ Differences and caveats:
 - **Different design choices:** component values, bias and RL are our own; stage 2 detuned by bias, not RL; supply 3.3 V.
 - Loading numbers depend on assumed pad C, termination level, follower current (0.5 mA) and the clock-switch base capacitance; magnitudes of the shifts are model-specific.
 
-What remains: full-grid VBIC curves and the pad-load (task 2) case in VBIC; layout parasitics (extracted wiring RC, pad and bond-wire model) and the follower/buffer design with them; stages 3-4 of the 16:1 chain; a noise or mismatch estimate; the fT-scaled what-if from the outline.
+What remains: full-grid VBIC curves and the pad-load (task 2) case in VBIC; layout parasitics (extracted wiring RC, pad and bond-wire model) and the follower/buffer design with them; VBIC and layout-parasitic runs of the 16:1 chain and tuning of stages 3-4 (low-frequency end); a noise or mismatch estimate; the fT-scaled what-if from the outline.
