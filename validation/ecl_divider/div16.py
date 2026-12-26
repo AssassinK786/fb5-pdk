@@ -14,6 +14,10 @@ IEEk = {2: float(E('IEE2', '0.6e-3')), 3: float(E('IEE3', '0.6e-3')), 4: float(E
 RLk = {2: float(E('RL2', '250')), 3: float(E('RL3', '250')), 4: float(E('RL4', '250'))}
 CDC = float(E('CDC', '100e-15')); RB1 = float(E('RB1', '10e3')); BUF = int(E('BUF', '1')); IBUF = float(E('IBUF', '0.5e-3'))
 CDCk = {k: float(E(f'CDC{k}', E('CDC', '100e-15'))) for k in (2, 3, 4)}; RBk = {k: float(E(f'RB{k}', E('RB1', '10e3'))) for k in (2, 3, 4)}
+S1CKA = float(E('S1CKA', '1'))      # area of the four stage-1 clock-switch transistors (default = D.AE, unchanged)
+CKBUF = float(E('CKBUF', '0'))      # A: emitter follower between the clock source and the stage-1 clock bases (0 = none, committed default)
+CKRS = float(E('CKRS', '0'))        # ohm: series source resistance into each stage-1 clock base (0 = ideal source, committed default)
+CKAF = float(E('CKAF', '1'))        # area of the stage-1 clock follower(s)
 OBUF = float(E('OBUF', '0'))   # A: extra follower between stage 4 slaves and the pad/50 ohm load (0 = none, committed default)
 LOAD = int(E('LOAD', '1')); CPAD = float(E('CPAD', '100e-15')); RLOAD = float(E('RLOAD', '50')); VTERM = float(E('VTERM', f'{D.VFOL:.3f}'))
 DECOUPLE = int(E('DECOUPLE', '0')); DCAP = float(E('DCAP', '45e-15'))
@@ -27,6 +31,18 @@ def core(k):  # slave collector nodes (stage output Q)
 
 def netlist(analysis=''):
     s = D.netlist('').rsplit('.end', 1)[0]
+    if S1CKA != 1:
+        for n in ('QMCR', 'QMCR2', 'QSCR', 'QSCR2'): s = re.sub(rf'^({n} .*area=)\S+', rf'\g<1>{S1CKA:g}', s, flags=re.M)
+    if CKBUF or CKRS:
+        off = D.VBE if CKBUF else 0.0; v0 = D.VCLK + off
+        s = re.sub(r'^VCKP .*\n', '', s, flags=re.M); s = re.sub(r'^VCKN .*\n', '', s, flags=re.M)
+        s += f"VCKP ckip 0 dc {v0:g} " + ('sin(%g %g %g)' % (v0, D.ACLK, D.FCLK) if D.CLK_ON else '') + "\n"
+        s += f"VCKN ckin 0 dc {v0:g} " + ('sin(%g %g %g 0 0 180)' % (v0, D.ACLK, D.FCLK) if (D.CLK_ON and not D.CLK_SE) else '') + "\n"
+        for x, nm in (('p', 'clk'), ('n', 'clkb')):
+            src = f'cki{x}' if not CKRS else f'ckr{x}'
+            if CKRS: s += f"RCKS{x} cki{x} {src} {CKRS:g}\n"
+            if CKBUF: s += f"QCKB{x} vcc {src} {nm} 0 {D.MODEL} area={CKAF:g}\nRCKB{x} {nm} 0 {D.VCLK/CKBUF:.6g}\n"
+            else: s += f"RCKW{x} {src} {nm} 0.001\n"
     for k in range(2, NST + 1):
         save = (D.RL, D.RTAIL); D.RL = RLk[k]; D.RTAIL = (D.VCLK - D.VBE) / IEEk[k]
         A, B = f'A{k}', f'B{k}'; cp, cn = f'c{k}p', f'c{k}n'

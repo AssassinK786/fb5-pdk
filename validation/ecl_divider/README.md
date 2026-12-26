@@ -443,6 +443,24 @@ Effect: +2.4 dB at 3 GHz, +0.8 dB at 4 GHz, unchanged 6-17 GHz; 18 and 20 GHz ar
 Netlist: `netlists/div16_tuned2.cir` (`RL2=350 RL3=450 RL4=550 CDC2=200e-15 CPAR=10e-15 CLK_SE=1 python3 div16.py gen netlists/div16_tuned2.cir`).
 Caveats: GP only, single kick, reduced grid, one-step (0.4 dB) quantisation; screening variants were run on 3-5 frequencies only; no VBIC.
 
+### ÷16 tuning step 3 (stage-1 clock input, screening; no change adopted)
+
+Goal: attack the 8 GHz value of -19.1 dBm (identical in every variant so far). `div16.py` got four stage-1 clock-input knobs (defaults = unchanged chain; checked: default netlist identical to `netlists/div16_tuned2.cir`, 8 GHz / -19.14 dBm locks): `S1CKA` (area of the four stage-1 clock-switch transistors), `CKBUF` (A; emitter follower between clock source and stage-1 clock bases, source DC raised by one Vbe), `CKAF` (follower area), `CKRS` (ohm; source resistance in series with each stage-1 clock base). `VCLK` (clock-base DC level, existing knob, affects all stages) was also screened. Base = tuned2 (RL2/3/4 350/450/550, CDC2 200 fF). Same 7-step bisect, minimum clock level in dBm (lower = better):
+
+| variant | 4 GHz | 8 GHz | 12 GHz | stage-2 clock drive 8 GHz (mV/phase) |
+|---|---|---|---|---|
+| tuned2 (before) | -17.5 | -19.1 | -20.7 | 94 |
+| `S1CKA=0.5` | -16.25 | -17.9 | -19.9 | 83 |
+| `S1CKA=2` | -16.25 | -19.1 | -20.3 | 103 |
+| `VCLK` 1.025 V (-0.1) | -17.5 | -19.1 | -20.7 | 92 |
+| `CKBUF=1e-3` (follower, 1 mA) | -16.7 | -18.3 | -19.5 | 85 |
+| `CKRS=50` (8 GHz only) | - | -17.5 | - | 92 |
+
+Not run (time limit): `VCLK` +0.1 V, `CKBUF` 2 mA, `CKAF`, a full sweep (no winner). Power not re-measured for these points; the clock follower adds about 3.3 mW (1 mA at 3.3 V).
+
+Result: **no variant improves any of the three frequencies; divide range, power and the table of tuned2 stay as they are.** Smaller clock switches (0.5) and a 50 ohm source or a follower in front of the clock input cost 0.8-1.6 dB; doubling the clock switch only changes 4 GHz (worse by 1.25 dB) and 12 GHz (worse by 0.4 dB, one bisect step); the clock-base DC level has no effect. The 8 GHz -19.1 dBm therefore does not respond to the stage-1 input network or clock-switch size either; the slew-limited behaviour is probably set by the stage-1 latch itself (RL 250 / IEE 1 mA, which step 2 showed to be at its optimum) or by the ideal-source amplitude definition. Next options if wanted: stage-1 latch device area (data pair / followers), IFOL of stage 1, fully differential drive (6 dB by definition, not a fair gain).
+Caveats: GP only, 3 frequencies, one kick, 0.4 dB bisect resolution; screening points are not in the CSV.
+
 ## Summary: simulation vs paper
 
 Paper: Sönmez et al., GeMiC 2005, 16:1 static ECL divider, 0.8 µm SiGe HBT (fT 80 GHz, 4 V). FB5 is slower (fT 47 GHz, 3.3 V, GP model): absolute frequencies are not expected to match, only shapes, ordering and ratios.
