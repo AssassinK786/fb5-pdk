@@ -15,11 +15,11 @@ Path Type: max
    0.00    0.00   clock network delay (ideal)
    0.00    0.00 v input external delay
    0.00    0.00 v a (in)
-   0.16    0.16 ^ u1/Y (NAND2X1)
-   0.09    0.26 v u2/Y (INVX2)
-   0.18    0.43 v u3/Y (BUFX2)
-   0.00    0.43 v y (out)
-           0.43   data arrival time
+   0.17    0.17 ^ u1/Y (NAND2X1)
+   0.10    0.27 v u2/Y (INVX2)
+   0.22    0.49 v u3/Y (BUFX2)
+   0.00    0.49 v y (out)
+           0.49   data arrival time
 
    5.00    5.00   clock vclk (rise edge)
    0.00    5.00   clock network delay (ideal)
@@ -28,9 +28,9 @@ Path Type: max
            5.00   data required time
 ---------------------------------------------------------
            5.00   data required time
-          -0.43   data arrival time
+          -0.49   data arrival time
 ---------------------------------------------------------
-           4.57   slack (MET)
+           4.51   slack (MET)
 
 
 Cell type report:                       Count       Area

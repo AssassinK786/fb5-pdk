@@ -11,3 +11,6 @@
 - Typical effect: +24 % .. +68 % (median about +45 %); e.g. INVX1 A 0.0161 -> 0.0267 pF (tt). fb5n INVX1/NAND2 and the
   OSU INVX1/NAND2 input capacitances now agree.
 - Previous files: `*.lib.pre_pincap`. The `*.lib.report` files come from the recharz run and are not regenerated from the lib.
+
+Reproduce: `OSU_NETLIST=<path>/osu050_stdcells.sp python3 tools/pincap_fb5.py measure` then
+`python3 tools/pincap_fb5.py splice` (cell list in `tools/osu_core_cells.txt`; work files in `tools/pincap_work/`).

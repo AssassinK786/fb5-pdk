@@ -23,6 +23,9 @@ INVX1 144 (OSU 144), INVX2 216 (144), NAND2X1 216 (216), NOR2X1 216 (216; N3a: s
 All: DRC 0, LVS MATCH; abutment test (row + mirrored row) DRC 0; LEF built from GDS (`lefchk/lef_from_gds.py`) and checked (`lefchk/lef_vs_gds.py`).
 
 ## Run
+**Note:** `gen_cells.py` builds only the cells listed in `NCELLS` (comma list). If `NCELLS` is unset it
+defaults to `INVX1` and overwrites `fb5n_cells.gds/.spice/.lef` with INVX1 alone, so always export the full
+list below before regenerating.
 ```
 cd native
 export NCELLS=INVX1,INVX2,NAND2X1,NOR2X1,BUFX2,TIEHI,TIELO,FILL,FILL2
@@ -36,7 +39,7 @@ enabled or checked for FB5.
 
 ## N2 - liberty (characterization)
     cd native/lib && OMP_WAIT_POLICY=passive CHARPOOL=2 nice -n 19 python3 charlib.py --corner tt   # also ss, ff (~1 min each)
-Outputs `lib/fb5n_tt_3p3v_27c.lib`, `fb5n_ss_3p0v_25c.lib`, `fb5n_ff_3p6v_25c.lib` (corners/conditions as the re-characterized FB5 OSU libs, `tools/run_recharz_fb5.sh`: 3.3 / 3.0 / 3.6 V; tt at 27 C = model TNOM, ss/ff 25 C). Models `../models/fb5.lib` (tt/ss/ff cards, fb5n/fb5p), schematic `fb5n_cells.spice` + estimated junction areas, **no wire/layout parasitics** (no extraction yet). Index tables identical to the FB5 OSU liberty (load 0.025..0.6 pF, slew 0.06..1.2 ns). NLDM delay/transition (max over side-input states), pin caps, leakage (gmin-extrapolated), internal power; TIE/FILL are no-arc cells with area + pg_pin. Comparison with OSU: `rpt/n2_vs_osu.txt` (`lib/compare_osu.py`). OpenROAD read test: `sta/read_test.tcl` + `sta/toy.v` (env FB5=<pdk root>, CORNER=<lib suffix>); logs `sta/read_test_*.log`. `lib/work*/` are scratch decks (regenerable).
+Outputs `lib/fb5n_tt_3p3v_27c.lib`, `fb5n_ss_3p0v_25c.lib`, `fb5n_ff_3p6v_25c.lib` (corners/conditions as the re-characterized FB5 OSU libs, `tools/run_recharz_fb5.sh`: 3.3 / 3.0 / 3.6 V; tt at 27 C = model TNOM, ss/ff 25 C). Models `../models/fb5.lib` (tt/ss/ff cards, fb5n/fb5p), schematic `fb5n_cells.spice` + estimated junction areas, N3b: **layout-extracted netlist** `fb5n_cells_pex.spice` (`pex_extract.py`, `charlib.py --pex`): true AS/AD/PS/PD + lumped wire/poly C per net, no wire R. Index tables identical to the FB5 OSU liberty (load 0.025..0.6 pF, slew 0.06..1.2 ns). NLDM delay/transition (max over side-input states), pin caps, leakage (gmin-extrapolated), internal power; TIE/FILL are no-arc cells with area + pg_pin. Comparison with OSU: `rpt/n2_vs_osu.txt` (`lib/compare_osu.py`). OpenROAD read test: `sta/read_test.tcl` + `sta/toy.v` (env FB5=<pdk root>, CORNER=<lib suffix>); logs `sta/read_test_*.log`. `lib/work*/` are scratch decks (regenerable).
 Note: the FB5 OSU liberty pin caps are carried over unchanged from the 5 V OSU lib (recharz re-simulates delay/power only), so the pin-cap column of the comparison is not like-for-like.
 
 ## Next (N3)
@@ -53,3 +56,8 @@ deep-collector spacing) and an RP (hires, layer 34) resistor builder; LVS alread
   placement (equal NPN orientation, common-centroid for the tail mirror), generous guard rings (collector wells share vcc).
 - Needed first: swing/bias convention, a CMOS-to-ECL and ECL-to-CMOS level converter, bias generator cell, and a small 
   characterization (delay vs tail current) against the ECL ring numbers in `validation/`.
+
+## N3b - extracted parasitics
+    cd ~/pdks/fb5/native && nice -n 19 klayout -b -zz -r pex_extract.py          # -> fb5n_cells_pex.spice, rpt/pex_fb5n.txt
+    cd lib && OMP_WAIT_POLICY=passive CHARPOOL=2 nice -n 19 python3 charlib.py --corner tt --pex   # also ss, ff; python3 n3b_delta.py fb5n = change vs the schematic libs (*.lib.pre_n3b)
+Caps in the header of `pex_extract.py` (IBM 5HP-derived area caps, PROXY fringe); no wire R, no poly fringe.

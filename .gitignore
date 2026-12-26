@@ -4,3 +4,4 @@ docs/*.pdf
 __pycache__/
 *.pyc
 validation/gilbert_glenn95/runs_*/
+tools/pincap_work/
