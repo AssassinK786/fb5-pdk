@@ -1,0 +1,64 @@
+test,model,fclk_GHz,Amin_pk_V,Amin_dBm,note,extra
+stage1_so,gp,,,,osc,"f_SO 8.703 GHz; Q diff pp 503 mV, single-ended pp 252 mV; P 13.24 mW (3.3 V)"
+stage1_so,vbic,,,,osc,"f_SO 8.624 GHz; Q diff pp 508 mV, single-ended pp 254 mV; P 13.31 mW (3.3 V)"
+stage1_op,gp,,,,dc,Icc 4.006 mA; v(sop) 3.1747 V; v(sfp) 2.3278 V; v(Mt) 0.2782 V
+stage1_op,vbic,,,,dc,Icc 4.028 mA; v(sop) 3.1734 V; v(sfp) 2.3293 V; v(Mt) 0.2810 V
+cascade_so,gp,,,,osc,f_SO1 7.723 GHz; f_SO2 3.862 GHz (loaded cascade)
+cascade_so,vbic,,,,osc,f_SO1 7.708 GHz; f_SO2 3.854 GHz (loaded cascade)
+stage1_sens,gp,8,0.035073,-19.10,ok,Qpp_diff_mV=489
+stage1_sens,gp,12,0.027754,-21.13,ok,Qpp_diff_mV=454
+stage1_sens,gp,14,0.021963,-23.17,ok,Qpp_diff_mV=470
+stage1_sens,gp,16,0.011405,-28.86,ok,Qpp_diff_mV=488
+stage1_sens,gp,16.5,0.0074839,-32.52,ok,Qpp_diff_mV=492
+stage1_sens,gp,17,0.0028005,-41.06,ok,Qpp_diff_mV=500
+stage1_sens,gp,17.25,0.001,-50.00,floor(<=1mV),Qpp_diff_mV=505
+stage1_sens,gp,17.5,0.0015239,-46.34,ok,Qpp_diff_mV=506
+stage1_sens,gp,18,0.0082184,-31.70,ok,Qpp_diff_mV=515
+stage1_sens,gp,20,0.046446,-16.66,ok,Qpp_diff_mV=535
+stage1_sens,gp,22,0.13007,-7.72,ok,Qpp_diff_mV=505
+stage1_sens,vbic,8,0.035073,-19.10,ok,Qpp_diff_mV=481
+stage1_sens,vbic,12,0.029084,-20.73,ok,Qpp_diff_mV=467
+stage1_sens,vbic,14,0.023015,-22.76,ok,Qpp_diff_mV=480
+stage1_sens,vbic,16,0.010883,-29.26,ok,Qpp_diff_mV=496
+stage1_sens,vbic,16.5,0.0065034,-33.74,ok,Qpp_diff_mV=500
+stage1_sens,vbic,17,0.001,-50.00,floor(<=1mV),Qpp_diff_mV=508
+stage1_sens,vbic,17.25,0.001,-50.00,floor(<=1mV),Qpp_diff_mV=511
+stage1_sens,vbic,17.5,0.0038862,-38.21,ok,Qpp_diff_mV=514
+stage1_sens,vbic,18,0.010883,-29.26,ok,Qpp_diff_mV=521
+stage1_sens,vbic,20,0.051004,-15.85,ok,Qpp_diff_mV=540
+stage1_sens,vbic,22,0.1363,-7.31,ok,Qpp_diff_mV=505
+stage1_sens,gp,17.125,0.0013877,-47.15,ok,Qpp_diff_mV=502
+stage1_sens,gp,17.375,0.001,-50.00,floor(<=1mV),Qpp_diff_mV=507
+stage1_sens,vbic,16.75,0.0040725,-37.80,ok,Qpp_diff_mV=505
+stage1_sens,vbic,17.125,0.001,-50.00,floor(<=1mV),Qpp_diff_mV=511
+stage1_sens,vbic,17.375,0.0021147,-43.49,ok,Qpp_diff_mV=511
+stage1_sens,vbic,23,nan,nan,no-divide-at-0.4V,Qpp_diff_mV=947
+stage1_sens,vbic,24,nan,nan,no-divide-at-0.4V,Qpp_diff_mV=525
+cascade_loaded_sens,gp,8,0.031939,-19.91,ok,lock_stage1=1
+cascade_loaded_sens,gp,13,0.01738,-25.20,ok,lock_stage1=1
+cascade_loaded_sens,gp,13.5,0.014412,-26.83,ok,lock_stage1=1
+cascade_loaded_sens,gp,14,0.011405,-28.86,ok,lock_stage1=1
+cascade_loaded_sens,gp,14.5,0.0078426,-32.11,ok,lock_stage1=1
+cascade_loaded_sens,gp,15,0.0033771,-39.43,ok,lock_stage1=1
+cascade_loaded_sens,gp,15.5,0.001,-50.00,floor(<=1mV),lock_stage1=1
+cascade_loaded_sens,gp,16,0.0071417,-32.92,ok,lock_stage1=1
+cascade_loaded_sens,gp,16.5,0.014412,-26.83,ok,lock_stage1=1
+cascade_loaded_sens,gp,17,0.023015,-22.76,ok,lock_stage1=1
+cascade_loaded_sens,gp,20,0.12412,-8.12,ok,lock_stage1=1
+cascade_loaded_sens,vbic,8,0.033469,-19.51,ok,lock_stage1=1
+cascade_loaded_sens,vbic,13,0.018213,-24.79,ok,lock_stage1=1
+cascade_loaded_sens,vbic,13.5,0.015103,-26.42,ok,lock_stage1=1
+cascade_loaded_sens,vbic,14,0.011951,-28.45,ok,lock_stage1=1
+cascade_loaded_sens,vbic,14.5,0.0082184,-31.70,ok,lock_stage1=1
+cascade_loaded_sens,vbic,15,0.0033771,-39.43,ok,lock_stage1=0
+cascade_loaded_sens,vbic,15.5,0.0014542,-46.75,ok,lock_stage1=0
+cascade_loaded_sens,vbic,16,0.0082184,-31.70,ok,lock_stage1=1
+cascade_loaded_sens,vbic,16.5,0.015827,-26.01,ok,lock_stage1=1
+cascade_loaded_sens,vbic,17,0.024118,-22.35,ok,lock_stage1=1
+cascade_loaded_sens,vbic,20,0.12412,-8.12,ok,lock_stage1=1
+cascade_buffer_sens,gp,16.5,0.0051464,-35.77,ok,BUF=1 lock_stage1=1
+cascade_buffer_sens,gp,17,0.001,-50.00,floor(<=1mV),BUF=1 lock_stage1=1
+cascade_buffer_sens,gp,17.5,0.0071417,-32.92,ok,BUF=1 lock_stage1=1
+cascade_buffer_sens,vbic,16.5,0.0035389,-39.02,ok,BUF=1 lock_stage1=1
+cascade_buffer_sens,vbic,17,0.0021147,-43.49,ok,BUF=1 lock_stage1=1
+cascade_buffer_sens,vbic,17.5,0.0094574,-30.48,ok,BUF=1 lock_stage1=1

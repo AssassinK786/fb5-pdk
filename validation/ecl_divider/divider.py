@@ -11,7 +11,7 @@ usage: divider.py lock        steps 3/4: lock check, clock at FCLK, amplitude AC
        divider.py gen [out.cir]    write the netlist (default: netlists/divider.cir)
        divider.py op              generate netlist with .op and run ngspice, print the operating-point table
 env:   RL (ohm, 250) IEE (A per latch, 1e-3) IFOL (A per follower, 0.5e-3) VCC (3.3; 4.0 option) CPAR (F per node, 0)
-       AE (emitter area multiplier, 1) MODEL (fb5npn_hp | fb5npn_hb, or *_v VBIC variants) VCLK (clock DC level, auto)
+       AE (emitter area multiplier, 1) MODEL (gp = fb5npn_hp (default) | vbic = fb5npn_hp_v | a model name such as fb5npn_hb, fb5npn_hb_v) VCLK (clock DC level, auto)
        FCLK (Hz, 10e9) ACLK (single-ended-equivalent peak amplitude per phase, V, 0.2) CLK_ON (1 = sine, 0 = DC only)
        RESCORNER (res_typ | res_low | res_high)
        tran: NCYC (clock cycles, 40) PTS (points per clock period, 50) KICK (V initial imbalance on master outputs, 0.15)"""
@@ -21,7 +21,8 @@ NGS = os.environ.get('NGSPICE') or 'ngspice'
 E = os.environ.get
 RL = float(E('RL', '250')); IEE = float(E('IEE', '1e-3')); IFOL = float(E('IFOL', '0.5e-3'))
 VCC = float(E('VCC', '3.3')); CPAR = float(E('CPAR', '0')); AE = float(E('AE', '1'))
-MODEL = E('MODEL', 'fb5npn_hp'); FCLK = float(E('FCLK', '10e9')); ACLK = float(E('ACLK', '0.2'))
+MODEL = {'gp': 'fb5npn_hp', 'vbic': 'fb5npn_hp_v'}.get(E('MODEL', 'fb5npn_hp').lower(), E('MODEL', 'fb5npn_hp'))  # MODEL=gp|vbic or a model name
+FCLK = float(E('FCLK', '10e9')); ACLK = float(E('ACLK', '0.2'))
 CLK_ON = int(E('CLK_ON', '1')); CLK_SE = int(E('CLK_SE', '0')); CORNER = E('RESCORNER', 'res_typ')
 VBE = 0.85                                   # design estimate of Vbe at ~1 mA/unit (checked by .op)
 SWING = RL * IEE                             # single-ended collector swing (V)

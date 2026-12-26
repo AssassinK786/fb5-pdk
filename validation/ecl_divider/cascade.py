@@ -20,6 +20,7 @@ VCC = D.VCC
 # task 1/2 knobs (defaults keep the step-6 behaviour): STAGE2 = full | cap | none (stage 2 removed; cap = CIN2 to ground on each stage-1 follower output);
 # S1PAD=1 puts CPAD + RLOAD (to VTERM) on each stage-1 follower output (stage-1-alone pad load); BUF=1 emitter-follower buffer (IBUF) before the DC block
 STAGE2 = E('STAGE2', 'full'); CIN2 = float(E('CIN2', '0')); S1PAD = int(E('S1PAD', '0')); BUF = int(E('BUF', '0')); IBUF = float(E('IBUF', '0.5e-3'))
+DTN = lambda n: ('dt_' + n + ' ') if D.MODEL.endswith('_v') else ''   # VBIC instances need the thermal node
 CRIT = 3 if STAGE2 == 'full' else 4          # result column used as the lock criterion (3 = divide by 4 at stage 2, 4 = stage 1 divides by 2)
 
 def netlist(analysis=''):
@@ -34,7 +35,7 @@ def netlist(analysis=''):
         s += f"* DC-block caps stage 1 followers -> stage 2 clock bases, bias resistors to VB2 (= VCLK level)\n"
         a, b = ('sfp', 'sfn')
         if BUF:
-            s += f"QBUFP vcc sfp bufp 0 {D.MODEL} area={D.AE}\nQBUFN vcc sfn bufn 0 {D.MODEL} area={D.AE}\nRBUFP bufp 0 {(D.VFOL-D.VBE)/IBUF:.6g}\nRBUFN bufn 0 {(D.VFOL-D.VBE)/IBUF:.6g}\n"
+            s += f"QBUFP vcc sfp bufp 0 {DTN('QBUFP')}{D.MODEL} area={D.AE}\nQBUFN vcc sfn bufn 0 {DTN('QBUFN')}{D.MODEL} area={D.AE}\nRBUFP bufp 0 {(D.VFOL-D.VBE)/IBUF:.6g}\nRBUFN bufn 0 {(D.VFOL-D.VBE)/IBUF:.6g}\n"
             a, b = ('bufp', 'bufn')
         s += f"VB2 vb2 0 dc {D.VCLK:g}\nCDC1 {a} c2p {CDC:g}\nCDC2 {b} c2n {CDC:g}\nRB1P vb2 c2p {RB1:g}\nRB1N vb2 c2n {RB1:g}\n"
         if D.CPAR:

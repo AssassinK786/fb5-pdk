@@ -328,6 +328,39 @@ Note that the floor makes several neighbouring frequencies read -50 dBm; the min
   switching-transistor bases through a 100 fF DC block - i.e. the cascade is shifted up relative to the separately measured stage. Here the same ordering appears: pad + 50 ohm (about 12 GHz) < cascade (15.5 GHz) < unloaded (17.3 GHz).
   The paper has no unloaded reference, so the shift relative to an unloaded stage (our 17.4 to 15.5 GHz for the cascade) is a result of the simulation, not a comparison. Magnitudes are not comparable (different pad, follower current, device, no bond wire or measurement-system model here).
 
+## VBIC cross-check
+
+Model switch: `MODEL=gp` (default, `fb5npn_hp`) or `MODEL=vbic` (`fb5npn_hp_v`, level=4 with avalanche, self-heating on a floating `dt` node, substrate at ground)
+in `divider.py` and `cascade.py` (a model name can still be given directly). `cascade.py` now also adds the `dt` node to the BUF=1 buffer followers. Defaults reproduce
+the GP results exactly (checked: step 2 point, DC operating point and the 11-point stage-1 sensitivity grid are identical to the earlier CSVs). VBIC converged
+everywhere with the same options (gear, reltol 1e-4, 1 ps / 25-50 points per period); no special settings were needed. Data: `vbic_cross.csv`
+(re-run: `MODEL=vbic python3 sens.py step4 8,12,...`, `MODEL=vbic python3 cascade.py sens ...`, `MODEL=vbic CLK_ON=0 CPAR=10e-15 python3 divider.py so`).
+
+| quantity | GP | VBIC |
+|---|---|---|
+| stage 1 DC supply current (RL 250, IEE 1 mA) | 4.006 mA | 4.028 mA |
+| stage 1 f_SO (CPAR 10 fF) | 8.703 GHz | 8.624 GHz (-0.9 %) |
+| stage 1 power, free-running | 13.24 mW | 13.31 mW |
+| stage 1 minimum (floor, <= 1 mV) | 17.25 GHz (17.125 and 17.375: -47 / -50 dBm region) | 17.0-17.25 GHz (floor at 17.0, 17.125, 17.25) |
+| stage 1 Amin at 14 / 16 / 18 / 20 GHz (dBm) | -23.2 / -28.9 / -31.7 / -16.7 | -22.8 / -29.3 / -29.3 / -15.9 |
+| stage 1 upper divide limit (0.4 V) | 22 GHz divides, 23 GHz not | 22 GHz divides, 23 GHz not |
+| cascade (loaded) f_SO1 / f_SO2 | 7.723 / 3.862 GHz | 7.708 / 3.854 GHz |
+| cascade (loaded) minimum | 15.5 GHz (floor); 15.0: -39.4 dBm | 15.5 GHz (-46.8 dBm); 15.0: -39.4 dBm |
+| cascade Amin at 8 / 13 / 17 / 20 GHz (dBm) | -19.9 / -25.2 / -22.8 / -8.1 | -19.5 / -24.8 / -22.4 / -8.1 |
+| cascade + buffer follower, minimum | 17.0 GHz (floor) | 17.0 GHz (-43.5 dBm; 16.5: -39.0, 17.5: -30.5) |
+
+Reading: VBIC shifts the self-oscillation frequency by about 1 % (lower), moves the stage-1 floor region about 0.1-0.25 GHz down and makes it
+slightly narrower on the high side (17.5 GHz: -38 vs -46 dBm); away from the minimum the curves differ by less than 1 dB below 16 GHz and 0.8-2.4 dB above (18, 20 GHz).
+The cascade minimum stays at 15.5 GHz (about 2 x f_SO1 at 7.7 GHz), with a depth within the floor-limited uncertainty; the buffered variant still restores the minimum
+to 17.0 GHz. In VBIC the stage-1 lock flag in the cascade is 0 at 15-15.5 GHz (stage 2 locks at /4 but stage 1 alone is not a clean /2 by the +-0.5 % ratio test there, minima
+only 3-6 dB different); GP shows the same ratio deviation (3.9875, 4.0106) so this is a marginal-lock effect, not a model failure.
+Power at the operating point differs by < 1 %. Not run with VBIC: the full 26-point curves, stage 2 alone (step 5), the pad-load task 2 and the other coupling variants
+(CDC, RB1, caps) - only the buffer variant and the reduced grids above. Self-heating RTH is an estimate in the model; with the circuit at ~13 mW the
+temperature rise is not separately reported here.
+
+**Conclusion:** the GP-vs-VBIC difference (1 % in frequency, <= 1 dB in sensitivity away from the minima, minima within 0.25 GHz) does not change the conclusions
+of steps 2-6 (peak near 2 f_SO, cascade minimum shifted down by stage-2 loading and restored by a buffer, upper limit 22-23 GHz).
+
 ## Summary: simulation vs paper
 
 Paper: Sönmez et al., GeMiC 2005, 16:1 static ECL divider, 0.8 µm SiGe HBT (fT 80 GHz, 4 V). FB5 is slower (fT 47 GHz, 3.3 V, GP model): absolute frequencies are not expected to match, only shapes, ordering and ratios.
@@ -343,13 +376,14 @@ All FB5 numbers: our own component values, CPAR 10 fF on internal nodes, no layo
 | 5 | stage 2 detuned by bias (0.6 mA), sensitivity | minimum 15.75-16 GHz (about 1.5 GHz below stage 1); needs about -19 dBm at stage 1's output frequency | match in idea (detuned second stage sits lower in frequency than the first); the paper's second stage has higher sensitivity requirement than stage 1 at 12 GHz, ours needs -19 dBm there too (consistent) |
 | 6 | cascade stage 1 -> stage 2, loaded and unloaded outputs | divides by 4 up to 20 GHz; minimum moves to about 15.4 GHz (f_SO1 7.72 GHz); output swing 125-170 mV differential into 50 ohm; stage 2 never limits | match in direction: stage 1 inside the cascade has a different minimum than stage 1 alone; sensitivity matching without buffers works (stage 2 gets 100-170 mV differential) |
 | task 1 | coupling variants (CDC 20-200 fF, RB1 3-30 k, stage-2 input capacitance replaced by caps, buffer) | shift is set by the capacitive load of stage 2 through CDC (about 40-45 fF per follower); RB1 irrelevant; a buffer follower returns the minimum to 17.0 GHz | not comparable (paper gives no variants); consistent with the paper's statement that the shift is caused by the load conditions of the first stage |
+| VBIC | GP vs VBIC (`fb5npn_hp_v`), reduced grids (stage 1, loaded cascade, buffer) | f_SO 8.70 vs 8.62 GHz; stage-1 minimum 17.0-17.25 GHz (GP 17.25); cascade minimum 15.5 GHz in both; upper limit 22/23 GHz in both | not a paper comparison; model sensitivity: conclusions unchanged (see "VBIC cross-check") |
 | task 2 | stage 1 alone, pad 100 fF + 50 ohm | minimum at about 11.75-12 GHz, f_SO 5.93 GHz (unloaded 8.70) | match in ordering (pad + 50 ohm below the cascade); magnitude differs, direction relative to unloaded is our own result |
 
 Differences and caveats:
-- **Device model:** Gummel-Poon (`fb5npn_hp`), no VBIC cross-check of the cascade, no self-heating, typical resistor corner only; FB5 fT 47 GHz vs 80 GHz.
+- **Device model:** Gummel-Poon (`fb5npn_hp`) for all curves; VBIC cross-check on reduced grids only (section above), self-heating not evaluated separately, typical resistor corner only; FB5 fT 47 GHz vs 80 GHz.
 - **No layout parasitics:** CPAR 10 fF lumped on internal nodes; no wiring RC, no bond wire, pad (100 fF) and the 50 ohm load are assumed values; the paper's supply filters and isolation are not modelled.
 - **Sensitivity definition:** ideal 50 ohm source, single-ended clock with the complement at DC, no input pad or mismatch, no noise; the simulation floor is -50 dBm (1 mV), so minima at the floor are lock-range limited (injection-locked ring) and their depth is not comparable with the measured -2 dBm / dB levels of the paper. One kick and 80-160 cycles per point, 7-step bisect (about 0.4 dB), lock criterion +-0.5 % ratio.
 - **Different design choices:** component values, bias and RL are our own; stage 2 detuned by bias, not RL; supply 3.3 V.
 - Loading numbers depend on assumed pad C, termination level, follower current (0.5 mA) and the clock-switch base capacitance; magnitudes of the shifts are model-specific.
 
-What remains: VBIC (`_v`) cross-check of the cascade and pad-load curves (especially the minimum positions); layout parasitics (extracted wiring RC, pad and bond-wire model) and the follower/buffer design with them; stages 3-4 of the 16:1 chain; a noise or mismatch estimate; the fT-scaled what-if from the outline.
+What remains: full-grid VBIC curves and the pad-load (task 2) case in VBIC; layout parasitics (extracted wiring RC, pad and bond-wire model) and the follower/buffer design with them; stages 3-4 of the 16:1 chain; a noise or mismatch estimate; the fT-scaled what-if from the outline.
