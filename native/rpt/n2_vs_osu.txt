@@ -28,9 +28,9 @@ NOR2X1   fall_transition       0.268     0.3159      1.18
 NOR2X1   cap A                0.0398    0.04074      1.02
 NOR2X1   cap B               0.04086    0.04183      1.02
 NOR2X1   leakage nW          0.05096    0.02051      0.40
-BUFX2    cell_rise            0.3781     0.3774      1.00
-BUFX2    cell_fall            0.3908     0.3951      1.01
-BUFX2    rise_transition      0.2407     0.1756      0.73
-BUFX2    fall_transition      0.2015     0.1553      0.77
-BUFX2    cap A                0.0267    0.02801      1.05
-BUFX2    leakage nW          0.08097    0.05699      0.70
+BUFX2    cell_rise            0.3781      0.359      0.95
+BUFX2    cell_fall            0.3908     0.3759      0.96
+BUFX2    rise_transition      0.2407     0.1671      0.69
+BUFX2    fall_transition      0.2015     0.1477      0.73
+BUFX2    cap A                0.0267     0.0282      1.06
+BUFX2    leakage nW          0.08097    0.05672      0.70

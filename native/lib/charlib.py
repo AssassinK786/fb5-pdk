@@ -3,7 +3,7 @@
 fb5n_cells.spice + estimated AS/AD/PS/PD, NO layout/wire parasitics. Units and index tables follow the FB5 OSU liberty
 (ns, pF, 20-80 % slews, 50 % delays; table index_1 = load pF, index_2 = input slew ns).
 Corners as the re-characterized FB5 OSU libs (run_recharz_fb5.sh): tt 3.3 V, ss 3.0 V, ff 3.6 V (all 25 C in the OSU libs; tt here 27 C = model TNOM).
-Usage: charlib.py [--corner tt|ss|ff]   (CHARPOOL=n processes, default 2). Combinational cells + TIE/FILL only (no sequential cells in fb5n yet)."""
+Usage: charlib.py [--corner tt|ss|ff]   (CHARPOOL=n processes, default 2). Combinational cells + TIE/FILL; DFFPOSX1 / LATCHX1 blocks come from charlib_seq.py (N3c, run after this)."""
 import os, re, subprocess, sys, itertools
 from multiprocessing import Pool
 D = os.path.dirname(os.path.abspath(__file__)); N = os.path.dirname(D)
@@ -252,6 +252,7 @@ def main():
     LK = pw['leak']
     o = [HEAD]
     for cell in CELLS:
+        if cell in ('DFFPOSX1', 'LATCHX1'): continue        # sequential cells: charlib_seq.py splices their blocks (N3c)
         if cell.startswith('FILL'):
             o.append(f'\ncell ({cell}) {{\n  area : {areas[cell]};\n  dont_touch : true;\n{PG}}}\n'); continue
         if cell in ('TIEHI', 'TIELO'):

@@ -309,18 +309,25 @@ def nor3():
     sp_add(".subckt NOR3X1 A B C Y vdd gnd\nM0 n1 A vdd vdd pfet w=8u l=0.4u\nM1 n2 B n1 vdd pfet w=8u l=0.4u\nM2 Y C n2 vdd pfet w=8u l=0.4u\nM3 Y A gnd gnd nfet w=2u l=0.4u\nM4 Y B gnd gnd nfet w=2u l=0.4u\nM5 Y C gnd gnd nfet w=2u l=0.4u\n.ends")
 
 def bufx2():
+    # n3c compaction: gate-A input pad moved BELOW the first-stage NMOS (poly pad + m1 at y 1.2..2.0, left of the gnd strap), so the first
+    # stage drain diffusion loses its 0.6 L routing gap (drain 1.5 um instead of 2.4 um); gate-n pad shifted left over the gnd/vdd column
+    # (poly 0.6 from gate A), output contact gap 0.6 -> 0.2.  Internal node n: smaller drain junctions (~ -40 %), same m1 bar.
     name = 'BUFX2'; c = new(name, 4*SITE_W, well_y0=9.2)
     NY, PY = 3.2, 18.4
-    N = [('c','n',None,0), ('g','A',2,0.6), ('c','gnd',None,0), ('g','n',4,0), ('c','Y',None,0.6)]
-    P = [('c','n',None,0), ('g','A',4,0.6), ('c','vdd',None,0), ('g','n',8,0), ('c','Y',None,0.6)]
+    N = [('c','n',None,0), ('g','A',2,0), ('c','gnd',None,0), ('g','n',4,0), ('c','Y',None,0.2)]
+    P = [('c','n',None,0), ('g','A',4,0), ('c','vdd',None,0), ('g','n',8,0), ('c','Y',None,0.2)]
     cn, gn, _ = dstrip(c, 'n', N, 0.4, NY, clip_hi={'gnd': 5.6}); cp, gp, _ = dstrip(c, 'p', P, 0.4, PY, clip={'vdd': 12.2})
     assert [round(g[0],4) for g in gn] == [round(g[0],4) for g in gp]
     for a, b in zip(gn, gp): gate_bar(c, a[0], a[2]-GATE_EXT, b[3]+GATE_EXT)
     xn, xg, xy = cn[0][0], cn[1][0], cn[2][0]
     cm1(c, xn, NY, PY); cm1(c, xg, 0.0, 5.4); cm1(c, cp[1][0], 12.0, H); cm1(c, xy, NY, PY)
     pin(name, c, 'Y', xy-ACT_ENC, 10.4, xy+CONT+ACT_ENC, PY, 'OUTPUT')
-    onpad(c, gn[0][0], 7.4, name, 'A')
-    onpad(c, gn[1][0], 9.0); box(c, 'm1', xn-ACT_ENC, 9.0, gn[1][0]+0.6, 9.8)       # n -> gate of output inverter
+    ga = gn[0][0]                                                  # input pad below the NMOS: poly pad [ga-0.8, ga], contact + m1
+    box(c, 'poly', ga-0.8, 1.2, ga+POLY_W, 2.0); box(c, 'poly', ga, 1.9, ga+POLY_W, gn[0][2]-GATE_EXT+0.1)
+    box(c, 'pcon', ga-0.6, 1.4, ga-0.2, 1.8); box(c, 'm1', ga-0.8, 1.2, ga, 2.0); pin(name, c, 'A', ga-0.8, 1.2, ga, 2.0, 'INPUT')
+    gb = gn[1][0]                                                  # stage-2 gate pad shifted left (net n)
+    box(c, 'poly', gb-0.6, 9.0, gb+POLY_W, 9.8); box(c, 'pcon', gb-0.4, 9.2, gb, 9.6); box(c, 'm1', gb-0.6, 9.0, gb+0.2, 9.8)
+    box(c, 'm1', xn-ACT_ENC, 9.0, gb+0.2, 9.8)                     # n -> gate of output inverter
     sp_add(".subckt BUFX2 A Y vdd gnd\nM0 n A vdd vdd pfet w=4u l=0.4u\nM1 Y n vdd vdd pfet w=8u l=0.4u\nM2 n A gnd gnd nfet w=2u l=0.4u\nM3 Y n gnd gnd nfet w=4u l=0.4u\n.ends")
 
 # ---- DFFPOSX1 (work in progress, behind DFF=1) ----------------------------------------------------------------------
@@ -377,6 +384,165 @@ def tie(high):
     else:    sp_add(f".subckt {name} Y vdd gnd\nM0 Y vdd gnd gnd nfet w=2u l=0.4u\n.ends")
 
 
+# ---- DFFPOSX1 / LATCHX1 (N3c; ported from the FP35 native generator via fp5n; DFF_SPICE is the schematic) ------------------------------
+def dff(variant='a'):
+    """DFFPOSX1 (variant a: OSU sizes, mi inverter at the right end) / DFFPOSX1_S (small CLK inverter, same routing).
+    Routing: gate pads + m1 verticals + 8 m2 trunks (see rpt/dff_plan.md)."""
+    small = variant == 's'; name = 'DFFPOSX1_S' if small else 'DFFPOSX1'; NY, PY = 3.2, 18.4
+    EX = 0.6
+    aw, ap = (2, 4) if small else (4, 8)
+    def g(n, w, ex=EX): return ('g', n, w, ex)
+    def cc(n, ex=EX): return ('c', n, None, ex)
+    E = [0, .6, .6, 0, 0, .6, .6, 0, 0, 0, 0, .6, .6, 0, .6, .6, .6]    # extra x before each item of chain 1 (see dff_plan.md)
+    if os.environ.get('DFF_E'): E = [float(v) for v in os.environ['DFF_E'].split(',')]
+    N1 = [cc('cb', 0), g('CLK', aw), cc('gnd'), g('D', 2), g('cb', 2), cc('m'), g('CLK', 2), g('mi', 2), cc('gnd'), g('mi', 2), g('CLK', 2), cc('s'), g('cb', 2), g('Q', 2), cc('gnd'), g('s', 4), cc('Q')]
+    P1 = [cc('cb', 0), g('CLK', ap), cc('vdd'), g('D', 4), g('CLK', 4), cc('m'), g('cb', 4), g('mi', 4), cc('vdd'), g('mi', 4), g('cb', 4), cc('s'), g('CLK', 2), g('Q', 2), cc('vdd'), g('s', 8), cc('Q')]
+    N1 = [it[:3] + (e,) for it, e in zip(N1, E)]; P1 = [it[:3] + (e,) for it, e in zip(P1, E)]
+    EB = float(os.environ.get('DFF_EB', 0.6))
+    N2 = [cc('mi', 0), g('m', 2, EB), cc('gnd')]; P2 = [cc('mi', 0), g('m', 4, EB), cc('vdd')]
+    tmp = ly.create_cell('tmp_dff'); _, _, xe1 = dstrip(tmp, 'n', N1, 0.4, NY)
+    x2 = xe1 + 3*L; _, _, xe2 = dstrip(tmp, 'n', N2, x2, NY); ly.delete_cell(tmp.cell_index())
+    W = (int((xe2+0.4)/SITE_W - 1e-9) + 1)*SITE_W
+    c = new(name, W, well_y0=9.2)
+    cn1, gn1, _ = dstrip(c, 'n', N1, 0.4, NY); cp1, gp1, _ = dstrip(c, 'p', P1, 0.4, PY)
+    cn2, gn2, _ = dstrip(c, 'n', N2, x2, NY); cp2, gp2, _ = dstrip(c, 'p', P2, x2, PY)
+    cn, cp, gn, gp = cn1+cn2, cp1+cp2, gn1+gn2, gp1+gp2
+    for (cx, net, y0, y1) in cn:
+        if net == 'gnd': box(c, 'm1', cx-ACT_ENC, 0.0, cx+CONT+ACT_ENC, y1)
+    for (cx, net, y0, y1) in cp:
+        if net == 'vdd': box(c, 'm1', cx-ACT_ENC, y0, cx+CONT+ACT_ENC, H)
+    bars = {}                                                       # through nets: N and P contact in the same column
+    for (a, b) in zip(cn, cp):
+        if a[1] == b[1] and a[1] not in ('gnd', 'vdd') and abs(a[0]-b[0]) < 1e-6: bars[a[1]] = a[0]
+    # tracks (m2 centre y)
+    T = dict(Q=1.6, cb_lo=6.5, CLK_lo=7.9, m=9.3, mi=10.7, cb_hi=12.1, CLK_hi=13.6, s=17.8)   # n3c: cb/m/mi/CLK_lo tracks moved 0.1 (V1.5 via1-contact, fp5.drc:47)
+    def padpoly(gx, yc): box(c, 'poly', gx-0.2, yc-0.4, gx+0.6, yc+0.4); box(c, 'pcon', gx, yc-0.2, gx+CONT, yc+0.2); box(c, 'm1', gx-0.2, yc-0.4, gx+0.6, yc+0.4)
+    def via(x, yc): box(c, 'v1', x, yc-0.2, x+CONT, yc+0.2); box(c, 'm1', x-0.2, yc-0.4, x+0.6, yc+0.4)
+    def m1v(gx, y0, y1): box(c, 'm1', gx-0.2, y0, gx+0.6, y1)
+    G = [x[0] for x in gn]                                          # column x: 0 A,1 D,2..3 cb/CLK,4 mi,5 mi,6,7,8 Q,9 s,10 m
+    for i, (a, b) in enumerate(zip(gn, gp)):
+        gx = a[0]
+        if a[1] == b[1]: box(c, 'poly', gx, a[2]-GATE_EXT, gx+POLY_W, b[3]+GATE_EXT)
+        else:
+            nl = T['cb_lo'] if a[1] == 'cb' else T['CLK_lo']; ph = T['CLK_hi'] if b[1] == 'CLK' else T['cb_hi']
+            box(c, 'poly', gx, a[2]-GATE_EXT, gx+POLY_W, nl+0.4); box(c, 'poly', gx, ph-0.4, gx+POLY_W, b[3]+GATE_EXT)
+            padpoly(gx, nl); via(gx, nl); padpoly(gx, ph); via(gx, ph)
+    # shared columns
+    padpoly(G[0], 9.0); m1v(G[0], 7.6, 14.0); via(G[0], T['CLK_lo']); via(G[0], T['CLK_hi'])
+    padpoly(G[1], 9.0)
+    for i in (4, 5): padpoly(G[i], T['mi']); via(G[i], T['mi'])
+    padpoly(G[8], 9.0); m1v(G[8], 1.2, 9.4); via(G[8], T['Q'])
+    padpoly(G[9], 9.0); m1v(G[9], 8.6, 18.2); via(G[9], T['s'])
+    padpoly(G[10], T['m']); via(G[10], T['m'])
+    # bars
+    cbx, mx, sx, qx, mix = bars['cb'], bars['m'], bars['s'], bars['Q'], bars['mi']
+    for net, x in bars.items():
+        y0 = 1.2 if net == 'Q' else min(v[2] for v in cn if v[0] == x); y1 = max(v[3] for v in cp if v[0] == x) if net != 's' else 18.4
+        box(c, 'm1', x-ACT_ENC, y0, x+CONT+ACT_ENC, y1)
+    via(cbx, T['cb_lo']); via(cbx, T['cb_hi']); via(mx, T['m']); via(sx, T['s']); via(qx, T['Q']); via(mix, T['mi'])
+    # m2 trunks
+    tr = {'cb_lo': (cbx, G[7]), 'CLK_lo': (G[0], G[6]), 'm': (mx, G[10]), 'mi': (G[4], mix), 'cb_hi': (cbx, G[6]), 'CLK_hi': (G[0], G[7]), 'Q': (G[8], qx), 's': (sx, G[9])}
+    rects = []
+    for k, (xa, xb) in tr.items():
+        lo, hi = min(xa, xb), max(xa, xb); r = (lo-0.2, T[k]-0.4, hi+0.6, T[k]+0.4); box(c, 'm2', *r); rects.append(r)
+    obs[name] = rects
+    # lefchk: D pad raised to y 9.8 so a V1 can sit at y 9.4 clear (0.6) of the CLK metal2 trunk at 7.6-8.4
+    box(c, 'm1', G[1]-0.2, 8.6, G[1]+0.6, 9.8)
+    pin(name, c, 'CLK', G[0]-0.2, 7.6, G[0]+0.6, 10.0, 'INPUT'); pin(name, c, 'D', G[1]-0.2, 8.6, G[1]+0.6, 9.8, 'INPUT')
+    pin(name, c, 'Q', qx-ACT_ENC, 7.6, qx+CONT+ACT_ENC, 16.4, 'OUTPUT')
+    sp = DFF_SPICE.replace('DFFPOSX1', name)
+    if small: sp = sp.replace('M0 vdd CLK cb vdd pfet w=8u', 'M0 vdd CLK cb vdd pfet w=4u').replace('M10 gnd CLK cb gnd nfet w=4u', 'M10 gnd CLK cb gnd nfet w=2u')
+    sp_add(sp)
+DFF_SPICE = """.subckt DFFPOSX1 CLK D Q vdd gnd
+M0 vdd CLK cb vdd pfet w=8u l=0.4u
+M1 a17 D vdd vdd pfet w=4u l=0.4u
+M2 m CLK a17 vdd pfet w=4u l=0.4u
+M3 a31 cb m vdd pfet w=4u l=0.4u
+M4 vdd mi a31 vdd pfet w=4u l=0.4u
+M5 mi m vdd vdd pfet w=4u l=0.4u
+M6 a61 mi vdd vdd pfet w=4u l=0.4u
+M7 s cb a61 vdd pfet w=4u l=0.4u
+M8 a76 CLK s vdd pfet w=2u l=0.4u
+M9 vdd Q a76 vdd pfet w=2u l=0.4u
+M10 gnd CLK cb gnd nfet w=4u l=0.4u
+M11 Q s vdd vdd pfet w=8u l=0.4u
+M12 b17 D gnd gnd nfet w=2u l=0.4u
+M13 m cb b17 gnd nfet w=2u l=0.4u
+M14 b31 CLK m gnd nfet w=2u l=0.4u
+M15 gnd mi b31 gnd nfet w=2u l=0.4u
+M16 mi m gnd gnd nfet w=2u l=0.4u
+M17 b61 mi gnd gnd nfet w=2u l=0.4u
+M18 s CLK b61 gnd nfet w=2u l=0.4u
+M19 b76 cb s gnd nfet w=2u l=0.4u
+M20 gnd Q b76 gnd nfet w=2u l=0.4u
+M21 Q s gnd gnd nfet w=4u l=0.4u
+.ends"""
+
+def latch():
+    """LATCHX1: positive-level D latch (transparent for CLK=1).  Clock inverter (cb), clocked-inverter input stage D -> s (on for CLK=1), clocked keeper Q -> s (on for CLK=0), Q = INV(s).
+    DFFPOSX1 slave-stage geometry (gate columns with metal2 trunks for the N/P clock mismatch), 12 transistors."""
+    name = 'LATCHX1'; NY, PY = 3.2, 18.4; EX = 0.6; aw, ap = 2, 4
+    def g(n, w, ex=EX): return ('g', n, w, ex)
+    def cc(n, ex=EX): return ('c', n, None, ex)
+    E = [0, .6, .6, 0, 0, .6, .6, 0, .6, .6, .6]
+    N1 = [cc('cb', 0), g('CLK', aw), cc('gnd'), g('D', 2), g('CLK', 2), cc('s'), g('cb', 2), g('Q', 2), cc('gnd'), g('s', 4), cc('Q')]
+    P1 = [cc('cb', 0), g('CLK', ap), cc('vdd'), g('D', 4), g('cb', 4), cc('s'), g('CLK', 2), g('Q', 2), cc('vdd'), g('s', 8), cc('Q')]
+    N1 = [it[:3] + (e,) for it, e in zip(N1, E)]; P1 = [it[:3] + (e,) for it, e in zip(P1, E)]
+    tmp = ly.create_cell('tmp_lat'); _, _, xe1 = dstrip(tmp, 'n', N1, 0.4, NY); ly.delete_cell(tmp.cell_index())
+    W = (int((xe1+0.4)/SITE_W - 1e-9) + 1)*SITE_W
+    c = new(name, W, well_y0=9.2)
+    cn, gn, _ = dstrip(c, 'n', N1, 0.4, NY); cp, gp, _ = dstrip(c, 'p', P1, 0.4, PY)
+    for (cx, net, y0, y1) in cn:
+        if net == 'gnd': box(c, 'm1', cx-ACT_ENC, 0.0, cx+CONT+ACT_ENC, y1)
+    for (cx, net, y0, y1) in cp:
+        if net == 'vdd': box(c, 'm1', cx-ACT_ENC, y0, cx+CONT+ACT_ENC, H)
+    bars = {}
+    for (a, b) in zip(cn, cp):
+        if a[1] == b[1] and a[1] not in ('gnd', 'vdd') and abs(a[0]-b[0]) < 1e-6: bars[a[1]] = a[0]
+    T = dict(Q=1.6, cb_lo=6.4, CLK_lo=8.0, cb_hi=12.2, CLK_hi=13.6, s=17.8)
+    def padpoly(gx, yc): box(c, 'poly', gx-0.2, yc-0.4, gx+0.6, yc+0.4); box(c, 'pcon', gx, yc-0.2, gx+CONT, yc+0.2); box(c, 'm1', gx-0.2, yc-0.4, gx+0.6, yc+0.4)
+    def via(x, yc): box(c, 'v1', x, yc-0.2, x+CONT, yc+0.2); box(c, 'm1', x-0.2, yc-0.4, x+0.6, yc+0.4)
+    def m1v(gx, y0, y1): box(c, 'm1', gx-0.2, y0, gx+0.6, y1)
+    G = [x[0] for x in gn]                     # 0 CLK (inverter), 1 D, 2 N CLK / P cb, 3 N cb / P CLK, 4 Q, 5 s
+    for i, (a, b) in enumerate(zip(gn, gp)):
+        gx = a[0]
+        if a[1] == b[1]: box(c, 'poly', gx, a[2]-GATE_EXT, gx+POLY_W, b[3]+GATE_EXT)
+        else:
+            nl = T['cb_lo'] if a[1] == 'cb' else T['CLK_lo']; ph = T['CLK_hi'] if b[1] == 'CLK' else T['cb_hi']
+            box(c, 'poly', gx, a[2]-GATE_EXT, gx+POLY_W, nl+0.4); box(c, 'poly', gx, ph-0.4, gx+POLY_W, b[3]+GATE_EXT)
+            padpoly(gx, nl); via(gx, nl); padpoly(gx, ph); via(gx, ph)
+    padpoly(G[0], 9.0); m1v(G[0], 7.6, 14.0); via(G[0], T['CLK_lo']); via(G[0], T['CLK_hi'])
+    padpoly(G[1], 9.0)
+    padpoly(G[4], 9.0); m1v(G[4], 1.2, 9.4); via(G[4], T['Q'])
+    padpoly(G[5], 9.0); m1v(G[5], 8.6, 18.2); via(G[5], T['s'])
+    cbx, sx, qx = bars['cb'], bars['s'], bars['Q']
+    for net, x in bars.items():
+        y0 = 1.2 if net == 'Q' else min(v[2] for v in cn if v[0] == x); y1 = max(v[3] for v in cp if v[0] == x) if net != 's' else 18.4
+        box(c, 'm1', x-ACT_ENC, y0, x+CONT+ACT_ENC, y1)
+    via(cbx, T['cb_lo']); via(cbx, T['cb_hi']); via(sx, T['s']); via(qx, T['Q'])
+    tr = {'cb_lo': (cbx, G[3]), 'CLK_lo': (G[0], G[2]), 'cb_hi': (cbx, G[2]), 'CLK_hi': (G[0], G[3]), 'Q': (G[4], qx), 's': (sx, G[5])}
+    rects = []
+    for k, (xa, xb) in tr.items():
+        lo, hi = min(xa, xb), max(xa, xb); r = (lo-0.2, T[k]-0.4, hi+0.6, T[k]+0.4); box(c, 'm2', *r); rects.append(r)
+    obs[name] = rects
+    box(c, 'm1', G[1]-0.2, 8.6, G[1]+0.6, 9.8)
+    pin(name, c, 'CLK', G[0]-0.2, 7.6, G[0]+0.6, 10.0, 'INPUT'); pin(name, c, 'D', G[1]-0.2, 8.6, G[1]+0.6, 9.8, 'INPUT')
+    pin(name, c, 'Q', qx-ACT_ENC, 7.6, qx+CONT+ACT_ENC, 16.4, 'OUTPUT')
+    sp_add(""".subckt LATCHX1 CLK D Q vdd gnd
+M0 vdd CLK cb vdd pfet w=4u l=0.4u
+M1 a61 D vdd vdd pfet w=4u l=0.4u
+M2 s cb a61 vdd pfet w=4u l=0.4u
+M3 a76 CLK s vdd pfet w=2u l=0.4u
+M4 vdd Q a76 vdd pfet w=2u l=0.4u
+M5 Q s vdd vdd pfet w=8u l=0.4u
+M6 gnd CLK cb gnd nfet w=2u l=0.4u
+M7 b61 D gnd gnd nfet w=2u l=0.4u
+M8 s CLK b61 gnd nfet w=2u l=0.4u
+M9 b76 cb s gnd nfet w=2u l=0.4u
+M10 gnd Q b76 gnd nfet w=2u l=0.4u
+M11 Q s gnd gnd nfet w=4u l=0.4u
+.ends""")
+
 # ---- N0/N1 cell list ---------------------------------------------------------------------------------------------
 NCELLS = os.environ.get('NCELLS', 'INVX1').split(',')
 for k in (1, 2):
@@ -388,6 +554,8 @@ if 'INVX2' in NCELLS: inv(2)
 if 'NAND2X1' in NCELLS: nand2()
 if 'NOR2X1' in NCELLS: nor2()
 if 'BUFX2' in NCELLS: bufx2()
+if 'DFFPOSX1' in NCELLS: dff('a')
+if 'LATCHX1' in NCELLS: latch()
 
 here = os.path.dirname(os.path.abspath(globals().get('__file__', 'x')))
 outd = globals().get('out', here)
