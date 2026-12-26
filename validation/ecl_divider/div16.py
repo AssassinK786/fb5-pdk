@@ -13,6 +13,8 @@ NST = int(E('NST', '4'))
 IEEk = {2: float(E('IEE2', '0.6e-3')), 3: float(E('IEE3', '0.6e-3')), 4: float(E('IEE4', '0.6e-3'))}
 RLk = {2: float(E('RL2', '250')), 3: float(E('RL3', '250')), 4: float(E('RL4', '250'))}
 CDC = float(E('CDC', '100e-15')); RB1 = float(E('RB1', '10e3')); BUF = int(E('BUF', '1')); IBUF = float(E('IBUF', '0.5e-3'))
+CDCk = {k: float(E(f'CDC{k}', E('CDC', '100e-15'))) for k in (2, 3, 4)}; RBk = {k: float(E(f'RB{k}', E('RB1', '10e3'))) for k in (2, 3, 4)}
+OBUF = float(E('OBUF', '0'))   # A: extra follower between stage 4 slaves and the pad/50 ohm load (0 = none, committed default)
 LOAD = int(E('LOAD', '1')); CPAD = float(E('CPAD', '100e-15')); RLOAD = float(E('RLOAD', '50')); VTERM = float(E('VTERM', f'{D.VFOL:.3f}'))
 DECOUPLE = int(E('DECOUPLE', '0')); DCAP = float(E('DCAP', '45e-15'))
 VCC = D.VCC
@@ -42,12 +44,16 @@ def netlist(analysis=''):
             s += f"CDC{k}P {a} x{k}p {CDC:g}\nCDC{k}N {b} x{k}n {CDC:g}\nCX{k}P x{k}p 0 {DCAP:g}\nCX{k}N x{k}n 0 {DCAP:g}\nRX{k}P vb{k} x{k}p {RB1:g}\nRX{k}N vb{k} x{k}n {RB1:g}\n"
             s += f"RC{k}P vb{k} {cp} 1\nRC{k}N vb{k} {cn} 1\n"
         else:
-            s += f"CDC{k}P {a} {cp} {CDC:g}\nCDC{k}N {b} {cn} {CDC:g}\nRB{k}P vb{k} {cp} {RB1:g}\nRB{k}N vb{k} {cn} {RB1:g}\n"
+            s += f"CDC{k}P {a} {cp} {CDCk[k]:g}\nCDC{k}N {b} {cn} {CDCk[k]:g}\nRB{k}P vb{k} {cp} {RBk[k]:g}\nRB{k}N vb{k} {cn} {RBk[k]:g}\n"
         if D.CPAR:
             for n in [f'a{k}op', f'a{k}on', f'b{k}op', f'b{k}on', f'a{k}fp', f'a{k}fn', f'b{k}fp', f'b{k}fn', f'A{k}er', f'A{k}el', f'B{k}er', f'B{k}el']:
                 s += f"CP_{n} {n} 0 {D.CPAR:g}\n"
     if LOAD:
         fp, fn = fol(NST)
+        if OBUF:
+            s += (f"QOBP vcc {fp} obp 0 {DTN('QOBP')}{D.MODEL} area={D.AE}\nQOBN vcc {fn} obn 0 {DTN('QOBN')}{D.MODEL} area={D.AE}\n"
+                  f"ROBP obp 0 {(D.VFOL-D.VBE)/OBUF:.6g}\nROBN obn 0 {(D.VFOL-D.VBE)/OBUF:.6g}\n")
+            fp, fn = 'obp', 'obn'
         s += f"VTERM vterm 0 dc {VTERM:g}\nCPADP {fp} 0 {CPAD:g}\nRLDP {fp} vterm {RLOAD:g}\nCPADN {fn} 0 {CPAD:g}\nRLDN {fn} vterm {RLOAD:g}\n"
     return s + analysis + "\n.end\n"
 
@@ -74,7 +80,7 @@ def lock():
     d = os.path.join(E('SO_TMP', tempfile.gettempdir()), f"d16_{os.getpid()}"); os.makedirs(d, exist_ok=True); p = os.path.join(d, 'c.cir'); raw = os.path.join(d, 'c.raw')
     nodes = []
     for k in range(1, NST + 1): nodes += list(core(k))
-    nodes += list(fol(NST)); nodes += [f'c{k}{x}' for k in range(2, NST + 1) for x in 'pn']
+    nodes += list(('obp', 'obn') if OBUF and LOAD else fol(NST)); nodes += [f'c{k}{x}' for k in range(2, NST + 1) for x in 'pn']
     ctl = (f".options reltol=1e-4 abstol=1e-12 vntol=1e-7 method=gear\n{ic(kick)}.control\nset noaskquit\n"
            f"tran {T/pts:.4g} {ncyc*T:.4g} 0 {T/pts:.4g}\nwrdata {raw} " + ' '.join(f"v({n})" for n in nodes) + " i(vcc)\n.endc")
     open(p, 'w').write(netlist(ctl))
@@ -90,8 +96,8 @@ def lock():
         ok = len(df) + 1 >= 12 and pp(q) > 0.1 and abs(r - div) < 0.005 * div and np.max(np.abs(df / (div * T) - 1)) < 0.1
         ls.append(int(ok))
     while len(ls) < 4: ls.append(0); rs.append(float('nan'))
-    pad = V[fol(NST)[0]] - V[fol(NST)[1]]; q4 = V[core(NST)[0]] - V[core(NST)[1]]
-    c2 = pp(V['c2p'] - V['c2n']) / 4
+    pad = V['obp'] - V['obn'] if OBUF and LOAD else V[fol(NST)[0]] - V[fol(NST)[1]]; q4 = V[core(NST)[0]] - V[core(NST)[1]]
+    ck = E('CKSTAGE', '2'); c2 = pp(V['c'+ck+'p'] - V['c'+ck+'n']) / 4
     dbm = 10 * np.log10(D.ACLK ** 2 / 100 * 1e3)
     print(f"{D.FCLK/1e9:g},{D.ACLK:.5g},{dbm:.2f},{int(all(ls[:NST]))},{ls[0]},{ls[1]},{ls[2]},{ls[3]},{rs[0]:.4f},{rs[1]:.4f},{rs[2]:.4f},{rs[3]:.4f},{pp(q4)*1e3:.0f},{pp(pad)*1e3:.0f},{np.mean(icc[m])*VCC*1e3:.2f},{c2*1e3:.0f}")
     shutil.rmtree(d, ignore_errors=True)
