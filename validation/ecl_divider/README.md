@@ -483,6 +483,34 @@ Findings: `IEE1`/`RL1` do not move the 8 GHz point (as in step 2). Single area k
 Possible follow-up: if the application is below ~15 GHz, XFL2/XFLI4 is a better chain (3-16 GHz, -19 to -42 dBm over 4-12 GHz); a RL1/IEE1 re-tune together with larger areas (to move the stage-1 f_SO back up) was not tried.
 Caveats: GP only, 3 frequencies per screening variant, one kick, 0.4 dB bisect resolution; screening points other than the two full curves are not in the CSV; no VBIC.
 
+### ÷16 tuning step 5 (sub-15 GHz variant: RL1/IEE1/IFOL1 re-tuned with stage-1 areas 2; no real winner, tuned2 unchanged)
+
+Goal: keep step 4's gain at 4-12 GHz from `S1XA=S1FA=S1LA=2` (XFL2) while moving the stage-1 self-oscillation back up so the chain divides above 15 GHz. Base tuned2 + XFL2 (+ `IEE1`, `RL1`, `IFOL1`), same 7-step bisect, 4/8/12/16 GHz screening, min clock level in dBm (lower = better), power mW. Reference tuned2: 4 / 8 / 12 / 16 GHz = -17.5 / -19.1 / -20.7 / -19.1 (16 GHz at its 17 GHz minimum region), 56.8 mW. XFL2 (step 4): -19.1 / -21.1 / -41.9 / -11.0.
+
+| variant (all with areas 2) | 4 | 8 | 12 | 16 | P (mW) |
+|---|---|---|---|---|---|
+| A IEE1=1.5 mA RL1=170 | -18.3 | -19.9 | -26.4 | -19.1 | 59.8 |
+| B IEE1=2 RL1=125 | -17.5 | -19.1 | -24.0 | -24.0 | - |
+| C IEE1=1.5 RL1=250 | -19.5 | -20.7 | -34.1 | no divide | 59.8 |
+| D IEE1=1.5 RL1=170 IFOL1=0.75 | -17.9 | -18.7 | -22.0 | -32.9 | - |
+| E IEE1=2 RL1=125 IFOL1=1 | -15.9 | -17.9 | -18.7 | -26.0 | - |
+| F IEE1=1 RL1=170 | -17.5 | -19.9 | -30.1 | -17.9 | 56.9 |
+| G IEE1=1.5 RL1=200 | -19.1 | -20.3 | -27.6 | -15.9 | 59.8 |
+| H IEE1=2 RL1=150 | -18.3 | -19.5 | -24.8 | no divide | 62.5 |
+| I IEE1=2 RL1=170 | -18.7 | -19.9 | -25.2 | no divide | 62.5 |
+| J IEE1=1.5 RL1=150 | -17.9 | -19.5 | -25.6 | -21.5 | 59.8 |
+| K IEE1=3 RL1=100 | -17.1 | -18.7 | no divide | no divide | 67.7 |
+| L IEE1=2 RL1=150 IFOL1=0.6 | -17.9 | -19.1 | -22.4 | -28.1 | 63.8 |
+
+Full curves (3-22 GHz, `div16_sens.csv`, labels `div16_s5_A`, `div16_s5_C lowband`; screening rows labelled `div16_s5_screen`):
+A (IEE1=1.5 mA, RL1=170): divides 3-18 GHz: 3 -13.0, 4 -18.3, 6 -19.1, 8 -19.9, 10 -22.0, 12 -26.4, 14 -45.5, 15 -26.0, 16 -19.1, 17 -13.8, 18 -9.3 dBm; 20, 22 no divide. Power 59.8 mW (+3 mW).
+C (IEE1=1.5 mA, RL1=250): divides 3-15 GHz: 3 -14.2, 4 -19.5, 6 -19.5, 8 -20.7, 10 -23.2, 12 -34.1, 14 -22.0, 15 -15.9; 16-22 no divide. 59.8 mW.
+
+Findings: the swing RL1 x IEE1 trades the two ends. IEE1 1.5 mA with RL1 170 (swing about 255 mV, the old design swing) keeps the stage-1 self-oscillation high enough to divide to 18 GHz (XFL2: 16 GHz). Raising RL1 (more swing/gain) gives the larger 8 GHz gain but drops the upper limit to 15 GHz. IEE1 >= 2 mA with a smaller RL1 does not help and costs 5-11 mW; more follower current (D, E, L) moves the 16 GHz point but loses 1-3 dB at 4-12 GHz. Best 8 GHz seen with areas 2 + re-tune is C: -20.7 dBm (+1.6 dB vs tuned2, but XFL2 had +2.0); gain at 8 GHz is only 0.8 dB for the 18 GHz variant A.
+**Result: no real winner.** No variant keeps the 17 GHz minimum with >= 1 dB at 8 GHz (A has 17 GHz, 0.8 dB = two bisect steps; C has 1.6 dB at 8 GHz but stops at 15 GHz) and both cost +3 mW. They give a large gain at 12 GHz (A +5.7 dB, C +13.4 dB). tuned2 stays adopted.
+Sub-15 GHz variant: `netlists/div16_lowband.cir` = C (3-15 GHz, 4/8/12 GHz: -19.5 / -20.7 / -34.1 dBm, 59.8 mW); alternative `netlists/div16_lowband17.cir` = A (3-18 GHz). Both regenerate with `S1XA=2 S1FA=2 S1LA=2 IEE1=1.5e-3 RL1=250|170 RL2=350 RL3=450 RL4=550 CDC2=200e-15 CPAR=10e-15 CLK_SE=1 python3 div16.py gen file.cir`. Backups `.pre_d16e`.
+Caveats: GP only, 0.4 dB bisect resolution, 4 screening frequencies, no VBIC; screening rows B, D, E, H, I-L have power only where listed.
+
 ## Summary: simulation vs paper
 
 Paper: Sönmez et al., GeMiC 2005, 16:1 static ECL divider, 0.8 µm SiGe HBT (fT 80 GHz, 4 V). FB5 is slower (fT 47 GHz, 3.3 V, GP model): absolute frequencies are not expected to match, only shapes, ordering and ratios.
