@@ -511,6 +511,22 @@ Findings: the swing RL1 x IEE1 trades the two ends. IEE1 1.5 mA with RL1 170 (sw
 Sub-15 GHz variant: `netlists/div16_lowband.cir` = C (3-15 GHz, 4/8/12 GHz: -19.5 / -20.7 / -34.1 dBm, 59.8 mW); alternative `netlists/div16_lowband17.cir` = A (3-18 GHz). Both regenerate with `S1XA=2 S1FA=2 S1LA=2 IEE1=1.5e-3 RL1=250|170 RL2=350 RL3=450 RL4=550 CDC2=200e-15 CPAR=10e-15 CLK_SE=1 python3 div16.py gen file.cir`. Backups `.pre_d16e`.
 Caveats: GP only, 0.4 dB bisect resolution, 4 screening frequencies, no VBIC; screening rows B, D, E, H, I-L have power only where listed.
 
+### ÷16 VBIC cross-check of the low-band variant C (`div16_sens.csv`, labels `div16_vbic16_*`)
+
+`MODEL=vbic`, same env as step 5, 7-step bisect, min clock level dBm (GP values from step 5 / tuned2 curve):
+
+| fclk GHz | C GP | C VBIC | tuned2 GP | tuned2 VBIC |
+|---|---|---|---|---|
+| 4 | -19.5 | -19.5 | -17.5 | not run |
+| 8 | -20.7 | -20.3 | -19.1 | -18.7 |
+| 12 | -34.1 | -37.0 | -20.7 | -20.7 |
+| 14 | -22.0 | -20.3 | -23.2 | not run |
+| 15 | -15.9 | -14.6 | (not in GP grid) | not run |
+| 16 | no divide | -9.8 (divides) | -30.1 | -30.9 |
+| P (mW) | 59.8 | 60.3-60.5 | 56.8 | 57.3-57.4 |
+
+Verdict: C still divides to 15 GHz in VBIC and keeps its low-band gain over tuned2 (8 GHz +1.6 dB GP, +1.6 dB VBIC (-20.3 vs -18.7); 12 GHz +13.4 dB GP, +16.3 dB VBIC). Differences GP/VBIC <= 0.4 dB at 4-8 GHz, 1-3 dB at 12-15 GHz (the 12 GHz minimum is deep and model-sensitive). The only qualitative difference: C at 16 GHz divides in VBIC (-9.8 dBm, high threshold) but not in GP, so its upper edge is about 16 GHz (VBIC) vs 15 GHz (GP) - same direction as the stage-1 VBIC shift above. tuned2 is within 0.4-0.8 dB of GP. Not run in VBIC: variant A, tuned2 at 4/14/15 GHz, 3 GHz and 17+ GHz (reduced for load/time; an A run was started and stopped when the load gate asked for one ngspice at a time). Backups `.pre_vbic16`.
+
 ## Summary: simulation vs paper
 
 Paper: Sönmez et al., GeMiC 2005, 16:1 static ECL divider, 0.8 µm SiGe HBT (fT 80 GHz, 4 V). FB5 is slower (fT 47 GHz, 3.3 V, GP model): absolute frequencies are not expected to match, only shapes, ordering and ratios.
