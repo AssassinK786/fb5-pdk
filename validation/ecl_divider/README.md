@@ -461,6 +461,28 @@ Not run (time limit): `VCLK` +0.1 V, `CKBUF` 2 mA, `CKAF`, a full sweep (no winn
 Result: **no variant improves any of the three frequencies; divide range, power and the table of tuned2 stay as they are.** Smaller clock switches (0.5) and a 50 ohm source or a follower in front of the clock input cost 0.8-1.6 dB; doubling the clock switch only changes 4 GHz (worse by 1.25 dB) and 12 GHz (worse by 0.4 dB, one bisect step); the clock-base DC level has no effect. The 8 GHz -19.1 dBm therefore does not respond to the stage-1 input network or clock-switch size either; the slew-limited behaviour is probably set by the stage-1 latch itself (RL 250 / IEE 1 mA, which step 2 showed to be at its optimum) or by the ideal-source amplitude definition. Next options if wanted: stage-1 latch device area (data pair / followers), IFOL of stage 1, fully differential drive (6 dB by definition, not a fair gain).
 Caveats: GP only, 3 frequencies, one kick, 0.4 dB bisect resolution; screening points are not in the CSV.
 
+### ÷16 tuning step 4 (stage-1 latch itself; area gain found but kills the 17-22 GHz range, no change adopted)
+
+Goal: test the stage-1 latch as the source of the 8 GHz floor (-19.1 dBm). `div16.py` got knobs (defaults unchanged; checked: default netlist identical to `netlists/div16_tuned2.cir`, 8 GHz -19.10 dBm in this run, 56.84 mW, stage-2 drive 94 mV): `S1LA` (area of stage-1 data pairs QMR/QSR), `S1XA` (cross-coupled pairs QML/QSL), `S1FA` (stage-1 feedback followers), `IFOL1` (A, stage-1 follower current; default 0.5 mA), `IEE1` (A, stage-1 tail), `RL1` (ohm). Base tuned2, same 7-step bisect, minimum clock level in dBm (lower = better), power in mW (clock level of the bisect result), stage-2 clock drive mV/phase at 8 GHz:
+
+| variant | 4 GHz | 8 GHz | 12 GHz | P (mW) | stage-2 drive 8 GHz |
+|---|---|---|---|---|---|
+| tuned2 (before) | -17.5 | -19.1 | -20.7 | 56.8 | 94 |
+| `S1LA=0.5` / `2` | -16.7 / -18.3 | -19.5 / -19.5 | -20.7 / -23.2 | 55.8-56.8 | 101 / 83 |
+| `S1XA=0.5` / `2` | -16.7 / -18.7 | -19.1 / -19.5 | -20.3 / -25.2 | 56.7-56.9 | 94 / 91 |
+| `S1FA=0.5` / `2` | -17.1 / -17.9 | -19.1 / -19.5 | -20.7 / -22.4 | 56.6-56.9 | 96 / 91 |
+| `IFOL1=0.3 / 1 / 1.5 mA` | -18.7 / -16.3 / -15.4 | -20.3 / -18.7 / -18.7 | no divide / -19.1 / -19.1 | 54.2 / 63.3 / 69.6 | 84 / 99 / 99 |
+| `IEE1=0.8 / 1.2 mA` | -17.5 / -17.1 | -19.1 / -19.1 | -21.5 / -20.3 | 55.6 / 58.0 | 73 / 113 |
+| `RL1=200 / 220 / 280` (300 in step 2) | -16.7 / -17.1 / -17.5 | -19.1 / -19.1 / -19.1 | -21.1 / -21.1 / -20.7 | 56.8 | 70 / 81 / 106 |
+| `S1XA=2 S1FA=2` | -19.1 | -20.3 | -28.1 | 56.9 | 87 |
+| **`S1XA=S1FA=S1LA=2` (XFL2)** | **-19.1** | **-21.1** | **-41.9** | 56.9 | 79 |
+| XFL2 + `IFOL1=0.4 mA` (XFLI4) | -19.5 | -22.0 | -34.6 | 55.6 | 77 |
+| all stage-1 areas 1.4 | -18.7 | -19.5 | -23.6 | 56.9 | - |
+
+Findings: `IEE1`/`RL1` do not move the 8 GHz point (as in step 2). Single area knobs give at most 0.4 dB at 8 GHz (one bisect step). Doubling the stage-1 device areas together does help (+2.0 dB at 8 GHz, +1.6 dB at 4 GHz, 12 GHz -41.9 dBm, power unchanged; XFLI4 +2.9 dB at 8 GHz and -2 % power), so the stage-1 latch is part of the limit. **But the full curve shows the cost:** larger devices lower the stage-1 self-oscillation frequency (more capacitance at the same current), so the chain stops dividing above 16 GHz (XFL2: 17-22 GHz no divide, 16 GHz only -11.0 dBm; XFLI4: 16-22 GHz no divide, 15 GHz -12.2 dBm). Area 1.4 already loses 20 GHz. Range 3-20 GHz (tuned2) would shrink to 3-16 GHz, which fails the "keep the 17 GHz minimum and the 20 GHz limit" goal of the tuning. Winner criterion at 4/8/12 GHz was met by XFL2/XFLI4, but not the range, so **no change adopted; no div16_tuned3.cir written; tuned2 stays.** Full curves of both variants are in `div16_sens.csv` (labelled NOT adopted); netlists via `S1XA=2 S1FA=2 S1LA=2 [IFOL1=0.4e-3] RL2=350 RL3=450 RL4=550 CDC2=200e-15 CPAR=10e-15 CLK_SE=1 python3 div16.py gen file.cir`.
+Possible follow-up: if the application is below ~15 GHz, XFL2/XFLI4 is a better chain (3-16 GHz, -19 to -42 dBm over 4-12 GHz); a RL1/IEE1 re-tune together with larger areas (to move the stage-1 f_SO back up) was not tried.
+Caveats: GP only, 3 frequencies per screening variant, one kick, 0.4 dB bisect resolution; screening points other than the two full curves are not in the CSV; no VBIC.
+
 ## Summary: simulation vs paper
 
 Paper: Sönmez et al., GeMiC 2005, 16:1 static ECL divider, 0.8 µm SiGe HBT (fT 80 GHz, 4 V). FB5 is slower (fT 47 GHz, 3.3 V, GP model): absolute frequencies are not expected to match, only shapes, ordering and ratios.

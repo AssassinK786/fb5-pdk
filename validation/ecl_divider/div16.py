@@ -18,6 +18,12 @@ S1CKA = float(E('S1CKA', '1'))      # area of the four stage-1 clock-switch tran
 CKBUF = float(E('CKBUF', '0'))      # A: emitter follower between the clock source and the stage-1 clock bases (0 = none, committed default)
 CKRS = float(E('CKRS', '0'))        # ohm: series source resistance into each stage-1 clock base (0 = ideal source, committed default)
 CKAF = float(E('CKAF', '1'))        # area of the stage-1 clock follower(s)
+S1LA = float(E('S1LA', '1'))      # step 4: area of the stage-1 reading (data) pairs QMR1/2, QSR1/2
+S1XA = float(E('S1XA', '1'))      # area of the stage-1 cross-coupled (latching) pairs QML1/2, QSL1/2
+S1FA = float(E('S1FA', '1'))      # area of the stage-1 feedback followers QMFP/FN, QSFP/FN
+IFOL1 = float(E('IFOL1', '0'))    # A: stage-1 follower current (0 = default D.IFOL, unchanged); stage 2-4 followers keep D.IFOL
+IEE1 = float(E('IEE1', '0'))      # A: stage-1 tail current (0 = D.IEE); RL1 likewise
+RL1 = float(E('RL1', '0'))
 OBUF = float(E('OBUF', '0'))   # A: extra follower between stage 4 slaves and the pad/50 ohm load (0 = none, committed default)
 LOAD = int(E('LOAD', '1')); CPAD = float(E('CPAD', '100e-15')); RLOAD = float(E('RLOAD', '50')); VTERM = float(E('VTERM', f'{D.VFOL:.3f}'))
 DECOUPLE = int(E('DECOUPLE', '0')); DCAP = float(E('DCAP', '45e-15'))
@@ -33,6 +39,15 @@ def netlist(analysis=''):
     s = D.netlist('').rsplit('.end', 1)[0]
     if S1CKA != 1:
         for n in ('QMCR', 'QMCR2', 'QSCR', 'QSCR2'): s = re.sub(rf'^({n} .*area=)\S+', rf'\g<1>{S1CKA:g}', s, flags=re.M)
+    for nm, ar in (('QMR1 QMR2 QSR1 QSR2', S1LA), ('QML1 QML2 QSL1 QSL2', S1XA), ('QMFP QMFN QSFP QSFN', S1FA)):
+        if ar != 1:
+            for n in nm.split(): s = re.sub(rf'^({n} .*area=)\S+', rf'\g<1>{ar:g}', s, flags=re.M)
+    if IFOL1:
+        for n in ('RMFP', 'RMFN', 'RSFP', 'RSFN'): s = re.sub(rf'^({n} \S+ 0 )\S+', rf'\g<1>{D.VFOL/IFOL1:.6g}', s, flags=re.M)
+    if IEE1:
+        for n in ('RMT', 'RST'): s = re.sub(rf'^({n} \S+ 0 )\S+', rf'\g<1>{(D.VCLK-D.VBE)/IEE1:.6g}', s, flags=re.M)
+    if RL1:
+        for n in ('RMLP', 'RMLN', 'RSLP', 'RSLN'): s = re.sub(rf'^({n} \S+ \S+ )\S+', rf'\g<1>{RL1:g}', s, flags=re.M)
     if CKBUF or CKRS:
         off = D.VBE if CKBUF else 0.0; v0 = D.VCLK + off
         s = re.sub(r'^VCKP .*\n', '', s, flags=re.M); s = re.sub(r'^VCKN .*\n', '', s, flags=re.M)
