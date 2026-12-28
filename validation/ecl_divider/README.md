@@ -527,6 +527,16 @@ Caveats: GP only, 0.4 dB bisect resolution, 4 screening frequencies, no VBIC; sc
 
 Verdict: C still divides to 15 GHz in VBIC and keeps its low-band gain over tuned2 (8 GHz +1.6 dB GP, +1.6 dB VBIC (-20.3 vs -18.7); 12 GHz +13.4 dB GP, +16.3 dB VBIC). Differences GP/VBIC <= 0.4 dB at 4-8 GHz, 1-3 dB at 12-15 GHz (the 12 GHz minimum is deep and model-sensitive). The only qualitative difference: C at 16 GHz divides in VBIC (-9.8 dBm, high threshold) but not in GP, so its upper edge is about 16 GHz (VBIC) vs 15 GHz (GP) - same direction as the stage-1 VBIC shift above. tuned2 is within 0.4-0.8 dB of GP. Not run in VBIC: variant A, tuned2 at 4/14/15 GHz, 3 GHz and 17+ GHz (reduced for load/time; an A run was started and stopped when the load gate asked for one ngspice at a time). Backups `.pre_vbic16`.
 
+**Variant A (3-18 GHz) in VBIC** (`div16A_vbic.csv`, label `div16_vbic16A_A lowband17 (VBIC fb5npn_hp_v; NOT adopted)`; env of the A regeneration line, `MODEL=vbic`, 7-step bisect; default-model check at 4 GHz reproduces div16_s5_A: -18.29 dBm, 59.73 mW). Min clock level in dBm:
+
+| fclk GHz | 3 | 4 | 6 | 8 | 10 | 12 | 14 | 15 | 16 | 17 | 18 | 19 | 20 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A GP | -13.0 | -18.3 | -19.1 | -19.9 | -22.0 | -26.4 | -45.5 | -26.0 | -19.1 | -13.8 | -9.3 | - | no div |
+| A VBIC | -13.0 | -18.3 | -19.1 | -19.9 | -22.0 | -26.8 | -37.4 | -24.0 | no div | -13.0 | -8.1 | no div | no div |
+| P mW (VBIC) | 60.6 | 60.4 | 60.4 | 60.4 | 60.4 | 60.4 | 60.4 | 60.4 | - | 60.4 | 60.5 | - | - |
+
+VBIC confirms the 3-18 GHz band (3-15 GHz within 0.4 dB at <=10 GHz, 0.4-8 dB at 12-15 GHz; 14 GHz minimum is deep and model-sensitive). Exceptions: 16 GHz does not divide at 0.4 V in VBIC (GP -19.1 dBm) although 17 and 18 GHz do (-13.0 / -8.1 dBm), so the VBIC band has a hole at 16 GHz; upper edge 18 GHz in both models (no division at 19/20 GHz). Not adopted; backup `README.md.pre_vbicA`.
+
 ## Summary: simulation vs paper
 
 Paper: Sönmez et al., GeMiC 2005, 16:1 static ECL divider, 0.8 µm SiGe HBT (fT 80 GHz, 4 V). FB5 is slower (fT 47 GHz, 3.3 V, GP model): absolute frequencies are not expected to match, only shapes, ordering and ratios.
